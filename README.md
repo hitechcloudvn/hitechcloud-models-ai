@@ -1,65 +1,105 @@
-# HiTechCloud Models
+<p align="center">
+  <img src="assets/banner.svg" alt="HiTechCloud Models: mô hình ngôn ngữ tiếng Việt, chạy trên hạ tầng của bạn" width="100%">
+</p>
 
-Tinh chỉnh, đo và phát hành các mô hình ngôn ngữ mang tên HiTechCloud bằng GitHub Actions. Dữ liệu huấn luyện chỉ gồm nội dung HiTechCloud đã công bố.
+<p align="center">
+  <a href="https://hitechcloud.vn/">Trang chủ</a> ·
+  <a href="https://github.com/hitechcloudvn/hitechcloud-models-ai/releases">Tải mô hình</a> ·
+  <a href="#dùng-thử">Dùng thử</a> ·
+  <a href="docs/DEVELOPMENT.md">Tài liệu kỹ thuật</a>
+</p>
 
-## Mô hình
+HiTechCloud Models là họ mô hình ngôn ngữ nhỏ gọn do HiTechCloud tinh chỉnh để trả lời bằng tiếng Việt về dịch vụ và chính sách của HiTechCloud. Bạn tải về và chạy ngay trên máy của mình, nên câu hỏi và tài liệu không phải gửi cho bên thứ ba.
 
-| Tên | Mô hình gốc | Giấy phép | Chạy ở |
-|---|---|---|---|
-| HiTechCloud-Assistant-1.7B (chính) | Qwen3-1.7B | Apache-2.0 | GitHub |
-| HiTechCloud-Assistant-6B-Experimental | Yi-1.5-6B-Chat, QLoRA | Apache-2.0 | GitHub |
-| HiTechCloud-Open-0.5B ⚠️ | Dolphin 2.9.3 Qwen2 0.5B | Apache-2.0 | GitHub |
-| HiTechCloud-Open-1.5B ⚠️ | Dolphin 2.9.3 Qwen2 1.5B | Apache-2.0 | GitHub |
-| HiTechCloud-Open-2B ⚠️ (thử nghiệm) | Aurum 2B v1 Uncensored | Apache-2.0 | GitHub |
-| Llama-HiTechCloud-Open-3B ⚠️ | Dolphin 3.0 Llama 3.2 3B | Llama 3.2 | GitHub |
-| HiTechCloud-Large-27B-Q35, 27B-Q36, 32B | Qwen3.5-27B, Qwen3.6-27B, Qwen3-32B, QLoRA | Apache-2.0 | GPU riêng |
+## Mô hình được dạy những gì
 
-⚠️ Mô hình gốc là bản *uncensored*, không từ chối yêu cầu có hại. Phải có lớp kiểm duyệt trước khi cho người dùng truy cập.
+- **Trả lời theo tài liệu:** đọc đoạn tài liệu bạn đưa vào, trả lời và ghi nguồn.
+- **Biết nói "không có thông tin":** được dạy từ chối khi tài liệu không chứa câu trả lời.
+- **Không đoán giá:** dẫn người hỏi tới trang giá hiện hành.
+- **Hiểu danh mục HiTechCloud:** hơn 900 trang về cloud server, GPU, lưu trữ, tên miền, bảo mật và phần mềm doanh nghiệp.
 
-Tên có thể đổi trong `configs/`, nhưng model card và `NOTICE` luôn phải ghi mô hình gốc. Giấy phép Llama 3.2 còn buộc tên bắt đầu bằng "Llama" và phải có dòng "Built with Llama".
+Mỗi bản phát hành kèm bảng điểm so với mô hình gốc trên cùng bộ câu hỏi, để bạn tự đánh giá trước khi dùng.
 
-## Phát hành
+## Chọn mô hình
 
-Sửa `VERSION` rồi push. Workflow *Train and release* huấn luyện mọi mô hình chưa có bản phát hành cho phiên bản đó, đo bản gốc và bản tinh chỉnh trên cùng câu hỏi, rồi mới phát hành. Bản nào kém bản gốc ở các chỉ số chính, bịa giá hoặc từ chối quá nhiều sẽ bị chặn (`gate` trong `pipeline/evaluate.py`). Bản thử nghiệm không bị chặn mà được đánh dấu *pre-release* kèm điểm số thật.
+### Assistant: trợ lý hỏi đáp
 
-Runner miễn phí chỉ có CPU, nên mỗi lần huấn luyện dừng ở mức 5 giờ và có thể chưa hết số epoch. Mô hình 27B–32B cần runner riêng có nhãn `self-hosted, gpu` (nên từ 48 GB VRAM), chạy tay bằng *Run workflow* với tên cấu hình, ví dụ `hitechcloud-large-32b`.
+| Mô hình | Phù hợp với | Phát triển từ |
+|---|---|---|
+| **HiTechCloud-Assistant-1.7B** | Lựa chọn mặc định; laptop và máy chủ nhỏ | Qwen3-1.7B |
+| **HiTechCloud-Assistant-6B-Experimental** | Nghiên cứu, thử nghiệm | Yi-1.5-6B-Chat |
 
-## Đăng lên Hugging Face
+### Open: nền tảng cho nhà phát triển
 
-Các tệp của mỗi bản phát hành chính là nội dung một repo Hugging Face hoàn chỉnh (`README.md` là model card).
+| Mô hình | Phù hợp với | Phát triển từ |
+|---|---|---|
+| **HiTechCloud-Open-0.5B** | Thiết bị rất hạn chế tài nguyên | Dolphin 2.9.3 Qwen2 0.5B |
+| **HiTechCloud-Open-1.5B** | Máy cá nhân | Dolphin 2.9.3 Qwen2 1.5B |
+| **HiTechCloud-Open-2B** (thử nghiệm) | Máy cá nhân | Aurum 2B v1 Uncensored |
+| **Llama-HiTechCloud-Open-3B** | Máy trạm, máy chủ | Dolphin 3.0 Llama 3.2 3B |
+
+> [!WARNING]
+> Dòng Open phát triển từ các mô hình *uncensored*, không từ chối yêu cầu có hại. Hãy đặt lớp kiểm duyệt riêng trước khi cho người dùng truy cập.
+
+### Large: đang chuẩn bị
+
+HiTechCloud-Large 27B và 32B, phát triển từ Qwen3.5, Qwen3.6 và Qwen3, dành cho máy chủ GPU. Chưa có bản tải về.
+
+Mô hình đã sẵn sàng sẽ xuất hiện ở trang [Tải mô hình](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases).
+
+## Dùng thử
+
+Tải toàn bộ tệp của một mô hình vào thư mục `model`, rồi chọn một trong hai cách.
+
+**Máy cá nhân, với [Ollama](https://ollama.com/):**
 
 ```bash
-gh release download hitechcloud-assistant-1.7b-v1.0.0 --repo hitechcloudvn/hitechcloud-models-ai --dir model
+cd model && ollama create hitechcloud-assistant-1.7b -f Modelfile
 ```
 
 ```bash
-hf upload TEN_TO_CHUC/HiTechCloud-Assistant-1.7B model
+ollama run hitechcloud-assistant-1.7b "HiTechCloud cung cấp dịch vụ gì?"
 ```
 
-## Triển khai
+**Máy chủ GPU NVIDIA, với API tương thích OpenAI:**
 
-- **Máy cá nhân:** `ollama create hitechcloud-assistant-1.7b -f Modelfile` trong thư mục `model`.
-- **GPU NVIDIA:** xem `deploy/compose.yml` (vLLM, API tương thích OpenAI).
+```bash
+API_KEY=dat-khoa-cua-ban docker compose -f deploy/compose.yml up
+```
 
-Tệp huấn luyện `train.jsonl` theo dạng `{"messages": [...]}`, dùng được với TRL và NVIDIA NeMo. Bố cục model card tham khảo Model Card++ của NVIDIA. Các mô hình này chưa được NVIDIA chứng nhận và chưa được thử trên GPU.
+Bản 6B chỉ gồm phần tinh chỉnh (adapter); cách nạp nằm trong model card của bản đó.
 
-## Dữ liệu
+### Để có câu trả lời tốt nhất
 
-| Nguồn | Dùng cho |
+Đưa tài liệu hiện hành vào câu hỏi theo mẫu sau:
+
+```text
+TÀI LIỆU:
+[Tên trang] (đường dẫn)
+Nội dung…
+
+CÂU HỎI: …
+```
+
+## Định dạng
+
+| Tệp | Dùng với |
 |---|---|
-| `https://hitechcloud.vn/llms-full.txt`, bản chụp trong `data/raw` | Hỏi đáp về trang dịch vụ, trả lời theo tài liệu, từ chối khi thiếu thông tin |
-| Tên các chính sách và điều khoản đã công bố trên website | Chỉ đường tới văn bản, không trích nội dung |
+| Safetensors | Transformers, vLLM, Hugging Face |
+| GGUF Q4 (và Q8 cho bản đủ nhỏ) | Ollama, llama.cpp, LM Studio |
 
-Repo này công khai, vì vậy không đưa vào đây ticket, hoá đơn, hội thoại, thông tin khách hàng hay tài liệu nội bộ. Giá bị loại khỏi câu trả lời học thuộc vì sẽ lỗi thời.
+Mỗi bản có model card, giấy phép, ghi công, bảng điểm và mã kiểm tra SHA-256. Bố cục model card tham khảo Model Card++ của NVIDIA; NVIDIA không chứng nhận hay bảo trợ các mô hình này.
 
-Một phần tám số trang được giữ riêng để đo. Cập nhật dữ liệu: `python -m pipeline.data --refresh --out build/data`.
+## Giới hạn
 
-## Chạy tại chỗ
+- Mô hình nhỏ có thể trả lời sai hoặc đưa đường dẫn không tồn tại. Hãy kiểm tra thông tin quan trọng tại [hitechcloud.vn](https://hitechcloud.vn/).
+- Mô hình không biết giá hiện hành, trạng thái dịch vụ hay tài khoản của bạn.
+- Không dùng để thay tư vấn pháp lý, y tế hoặc tài chính.
 
-```bash
-pip install torch -r requirements.txt pytest && pytest
-```
+## Dữ liệu và quyền riêng tư
 
-```bash
-python -m pipeline.data --out build/data && python -m pipeline.train --config configs/hitechcloud-assistant-1.7b.yaml --data build/data --out build/adapter
-```
+Dữ liệu huấn luyện chỉ gồm nội dung đã công bố trên website HiTechCloud. Không có dữ liệu khách hàng, yêu cầu hỗ trợ, hoá đơn hay hội thoại.
+
+## Giấy phép
+
+Mã nguồn theo Apache-2.0. Các mô hình theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Nội dung website trong `data/` thuộc bản quyền HiTechCloud. Chi tiết trong [NOTICE](NOTICE).

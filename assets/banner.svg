@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="HiTechCloud Models: mô hình ngôn ngữ tiếng Việt chạy trên hạ tầng của bạn">
+  <rect width="1280" height="360" rx="20" fill="#0b1f3a"/>
+  <g fill="none" stroke="#2f7de1" stroke-width="2" opacity=".55">
+    <path d="M900 90 L1010 60 L1120 110 L1200 70"/><path d="M900 90 L960 180 L1070 200 L1120 110"/>
+    <path d="M960 180 L930 280 L1050 300 L1070 200 L1190 250"/><path d="M1010 60 L960 180"/><path d="M1200 70 L1190 250 L1050 300"/>
+  </g>
+  <g fill="#5fb0ff"><circle cx="900" cy="90" r="9"/><circle cx="1010" cy="60" r="7"/><circle cx="1200" cy="70" r="7"/><circle cx="960" cy="180" r="11"/><circle cx="930" cy="280" r="7"/><circle cx="1050" cy="300" r="9"/><circle cx="1190" cy="250" r="8"/></g>
+  <g fill="#ffb547"><circle cx="1120" cy="110" r="11"/><circle cx="1070" cy="200" r="13"/></g>
+  <g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
+    <text x="72" y="170" font-size="68" font-weight="700" fill="#ffffff">HiTechCloud Models</text>
+    <text x="74" y="228" font-size="29" fill="#c3d7f0">Mô hình ngôn ngữ tiếng Việt, chạy trên hạ tầng của bạn</text>
+  </g>
+</svg>
