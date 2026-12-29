@@ -1,0 +1,31 @@
+"""Print the workflow outputs `models` and `version`: which configs still need a release.
+
+Usage: python -m pipeline.plan existing_tags.txt [config-name]
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+
+def plan(tags, wanted, version, folder=Path("configs")):
+    models = []
+    for path in sorted(folder.glob("*.yaml")):
+        runner = yaml.safe_load(path.read_text("utf-8"))["runner"]
+        hosted = isinstance(runner, str)
+        # GPU configs need a self-hosted runner, so they only run when asked for by name.
+        chosen = path.stem == wanted if wanted else hosted
+        if chosen and f"{path.stem}-v{version}" not in tags:
+            models.append({"model": path.stem, "runner": json.dumps(runner)})
+    if wanted and not (folder / f"{wanted}.yaml").exists():
+        raise SystemExit(f"no such config: {wanted}")
+    return models
+
+
+if __name__ == "__main__":
+    version = Path("VERSION").read_text().strip()
+    tags = set(Path(sys.argv[1]).read_text().split())
+    print("models=" + json.dumps(plan(tags, sys.argv[2] if len(sys.argv) > 2 else "", version)))
+    print("version=" + version)

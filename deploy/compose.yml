@@ -1,0 +1,12 @@
+# OpenAI-compatible API on an NVIDIA GPU. Put the release files in ./model first.
+services:
+  assistant:
+    image: vllm/vllm-openai:latest
+    command: ["--model", "/model", "--served-model-name", "hitechcloud-assistant", "--max-model-len", "8192", "--api-key", "${API_KEY:?set API_KEY}"]
+    volumes: ["./model:/model:ro"]
+    ports: ["127.0.0.1:8000:8000"]
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]

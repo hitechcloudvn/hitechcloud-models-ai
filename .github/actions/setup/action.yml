@@ -1,0 +1,25 @@
+name: Setup
+description: Install pinned dependencies and download the pinned base model
+inputs:
+  config:
+    required: true
+    description: Path of the model config
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: |
+        INDEX=https://download.pytorch.org/whl/cpu
+        if command -v nvidia-smi > /dev/null; then INDEX=https://download.pytorch.org/whl/cu130; fi
+        pip install -q torch==2.16.0 --index-url "$INDEX"
+        pip install -q -r requirements.txt
+        lscpu | grep -E 'Model name' ; free -g ; df -h /
+    - shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+      run: |
+        python -m pipeline.fetch "$CONFIG"
+        echo HF_HUB_OFFLINE=1 >> "$GITHUB_ENV"

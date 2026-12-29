@@ -1,0 +1,26 @@
+name: HiTechCloud-Large-27B-Q36
+base_model: Qwen/Qwen3.6-27B
+revision: 1cda14dd71a3f47115850eb790f416f165da1cb5
+license: apache-2.0
+notice: >-
+  Qwen3.6-27B by Alibaba Cloud, licensed under the Apache License 2.0.
+uncensored_base: false
+experimental: true
+runner: [self-hosted, gpu]
+load_in_4bit: true
+train:
+  seed: 42
+  minutes: 300
+  epochs: 3
+  lr: 1.0e-4
+  max_length: 1024
+  grad_accum: 8
+  micro_batch_tokens: 640
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+eval:
+  per_task: 60
+  batch_size: 16
+  max_new_tokens: 160

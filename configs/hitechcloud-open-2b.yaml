@@ -1,0 +1,25 @@
+name: HiTechCloud-Open-2B
+base_model: 2Beyes/Aurum-2B-v1-Uncensored
+revision: 56c735e8dc8efb82d81ad8db95e9eefb2ae7129d
+license: apache-2.0
+notice: >-
+  Aurum 2B v1 Uncensored by 2Beyes, based on Qwen3.5-2B by Alibaba Cloud, licensed under the Apache License 2.0.
+uncensored_base: true
+experimental: true
+runner: ubuntu-latest
+train:
+  seed: 42
+  minutes: 300
+  epochs: 3
+  lr: 1.0e-4
+  max_length: 1024
+  grad_accum: 8
+  micro_batch_tokens: 640
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+eval:
+  per_task: 60
+  batch_size: 6
+  max_new_tokens: 160

@@ -1,0 +1,25 @@
+name: HiTechCloud-Open-0.5B
+base_model: dphn/dolphin-2.9.3-qwen2-0.5b
+revision: d3d62d351dcd18c87f3f0df0596632b3809473a9
+license: apache-2.0
+notice: >-
+  Dolphin 2.9.3 Qwen2 0.5B by Cognitive Computations (dphn), based on Qwen2-0.5B by Alibaba Cloud, licensed under the Apache License 2.0.
+uncensored_base: true
+experimental: false
+runner: ubuntu-latest
+train:
+  seed: 42
+  minutes: 300
+  epochs: 3
+  lr: 1.0e-4
+  max_length: 1024
+  grad_accum: 8
+  micro_batch_tokens: 640
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+eval:
+  per_task: 60
+  batch_size: 6
+  max_new_tokens: 160

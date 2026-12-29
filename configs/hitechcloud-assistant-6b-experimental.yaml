@@ -1,0 +1,26 @@
+name: HiTechCloud-Assistant-6B-Experimental
+base_model: 01-ai/Yi-1.5-6B-Chat
+revision: 771924d1c83d67527d665913415d7086f11ea9c0
+license: apache-2.0
+notice: >-
+  This work is a derivative of Yi-1.5-6B-Chat by 01.AI, used under the Apache 2.0 License. Copyright 2023-2024 01.AI.
+uncensored_base: false
+experimental: true
+runner: ubuntu-latest
+load_in_4bit: true
+train:
+  seed: 42
+  minutes: 300
+  epochs: 1
+  lr: 1.0e-4
+  max_length: 1024
+  grad_accum: 8
+  micro_batch_tokens: 640
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj]
+eval:
+  per_task: 12
+  batch_size: 4
+  max_new_tokens: 96

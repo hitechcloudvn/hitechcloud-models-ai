@@ -1,0 +1,7 @@
+HiTechCloud models
+Copyright 2026 HiTechCloud
+
+Code in this repository: Apache License 2.0 (LICENSE).
+Content under data/raw and data/curated/legal_titles.json: © HiTechCloud, all rights reserved. It is kept
+here so that builds are reproducible and is not covered by the Apache License.
+Each released model carries its own LICENSE and NOTICE naming the original model it derives from.

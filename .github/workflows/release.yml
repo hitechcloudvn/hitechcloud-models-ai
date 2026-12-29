@@ -1,0 +1,44 @@
+# Trains, benchmarks and publishes every model that has no release for the current VERSION.
+# Bump VERSION to train and release again.
+name: Train and release
+on:
+  push:
+    paths: [VERSION]
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "One config name (file name without .yaml). Empty: all that run on GitHub-hosted runners"
+        default: ""
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.plan.outputs.models }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          pip install -q pyyaml
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName --jq '.[].tagName' > tags.txt
+          python -m pipeline.plan tags.txt "$MODEL" >> "$GITHUB_OUTPUT"
+  model:
+    needs: plan
+    if: needs.plan.outputs.models != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.models) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/model.yml
+    with:
+      model: ${{ matrix.model }}
+      runner: ${{ matrix.runner }}
+      version: ${{ needs.plan.outputs.version }}
