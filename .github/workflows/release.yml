@@ -3,6 +3,7 @@
 name: Train and release
 on:
   push:
+    branches: [main]
     paths: [VERSION]
   workflow_dispatch:
     inputs:
