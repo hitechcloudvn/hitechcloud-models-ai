@@ -27,7 +27,9 @@ Mỗi bản phát hành kèm bảng điểm so với mô hình gốc trên cùng
 | Mô hình | Phù hợp với | Phát triển từ |
 |---|---|---|
 | **HiTechCloud-Assistant-1.7B** | Lựa chọn mặc định; laptop và máy chủ nhỏ | Qwen3-1.7B |
+| **HiTechCloud-Assistant-4B** | Chất lượng ưu tiên hơn tốc độ; máy từ 8 GB RAM | Qwen3-4B |
 | **HiTechCloud-Assistant-6B-Experimental** | Nghiên cứu, thử nghiệm | Yi-1.5-6B-Chat |
+| **HiTechCloud-Assistant-8B-Experimental** | Nghiên cứu, thử nghiệm | Qwen3-8B |
 
 ### Open: nền tảng cho nhà phát triển
 
@@ -67,7 +69,7 @@ ollama run hitechcloud-assistant-1.7b "HiTechCloud cung cấp dịch vụ gì?"
 API_KEY=dat-khoa-cua-ban docker compose -f deploy/compose.yml up
 ```
 
-Bản 6B chỉ gồm phần tinh chỉnh (adapter); cách nạp nằm trong model card của bản đó.
+Bản 6B và 8B chỉ gồm phần tinh chỉnh (adapter); cách nạp nằm trong model card. Bản 4B có tệp GGUF chia phần; model card có lệnh ghép lại.
 
 ### Để có câu trả lời tốt nhất
 

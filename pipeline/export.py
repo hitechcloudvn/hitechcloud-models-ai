@@ -90,6 +90,8 @@ def card(cfg, version, summary, stats, base, tuned):
         )
     else:
         out.append(
+            "Nếu tệp GGUF được chia thành các phần `.part-*`, ghép lại trước:\n\n"
+            f"```bash\ncat {name}-Q4_K_M.gguf.part-* > {name}-Q4_K_M.gguf\n```\n\n"
             "Ollama / llama.cpp (dùng tệp GGUF và `Modelfile` đi kèm):\n\n"
             f"```bash\nollama create {name.lower()} -f Modelfile\n```\n\n"
             "vLLM (safetensors):\n\n"
