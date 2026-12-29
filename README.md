@@ -48,7 +48,7 @@ Tệp huấn luyện `train.jsonl` theo dạng `{"messages": [...]}`, dùng đư
 | Nguồn | Dùng cho |
 |---|---|
 | `https://hitechcloud.vn/llms-full.txt`, bản chụp trong `data/raw` | Hỏi đáp về trang dịch vụ, trả lời theo tài liệu, từ chối khi thiếu thông tin |
-| Danh mục văn bản đã công bố, tra qua MCP quản trị HiTechCloud | Chỉ tên văn bản, không lấy nội dung hay văn bản riêng tư |
+| Tên các chính sách và điều khoản đã công bố trên website | Chỉ đường tới văn bản, không trích nội dung |
 
 Repo này công khai, vì vậy không đưa vào đây ticket, hoá đơn, hội thoại, thông tin khách hàng hay tài liệu nội bộ. Giá bị loại khỏi câu trả lời học thuộc vì sẽ lỗi thời.
 
