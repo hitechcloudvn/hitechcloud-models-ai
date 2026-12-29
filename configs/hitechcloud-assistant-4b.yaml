@@ -1,0 +1,27 @@
+name: HiTechCloud-Assistant-4B
+base_model: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+license: apache-2.0
+notice: >-
+  Qwen3-4B, Copyright 2024 Alibaba Cloud, licensed under the Apache License 2.0.
+uncensored_base: false
+experimental: false
+runner: ubuntu-latest
+dtype: bfloat16
+train:
+  seed: 42
+  minutes: 290
+  epochs: 3
+  lr: 1.0e-4
+  max_length: 1024
+  gradient_checkpointing: true
+  grad_accum: 8
+  micro_batch_tokens: 640
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+eval:
+  per_task: 40
+  batch_size: 4
+  max_new_tokens: 160

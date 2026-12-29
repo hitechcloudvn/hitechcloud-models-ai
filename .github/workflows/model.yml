@@ -104,11 +104,16 @@ jobs:
           /tmp/llama/b/bin/llama-completion -m "build/release/$NAME-Q4_K_M.gguf" -no-cnv -n 40 --temp 0 \
             -p "$(printf '<|im_start|>user\nHiTechCloud là gì?<|im_end|>\n<|im_start|>assistant\n')" 2>/dev/null | tee /tmp/smoke.txt
           [ "$(wc -c < /tmp/smoke.txt)" -gt 80 ]
-          # GitHub rejects assets of 2 GiB or more.
-          find build/release -name '*.gguf' -size +2047M -print -delete
+          # Q8 is optional; Q4 always ships, in parts if it is too big for one asset.
+          find build/release -name '*-Q8_0.gguf' -size +2047M -print -delete
         env:
           LLAMA_CPP: v1.2.0
       - run: python -c "from pathlib import Path; from pipeline.export import write_checksums as w; w(Path('build/release'))"
+      - name: Split files above the 2 GiB asset limit
+        run: |
+          find build/release -name '*.gguf' -size +2047M | while read -r f; do
+            split -b 1900M -d "$f" "$f.part-" && rm "$f"
+          done
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
