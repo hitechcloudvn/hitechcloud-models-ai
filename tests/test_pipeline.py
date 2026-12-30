@@ -109,7 +109,9 @@ def test_config_and_card(path):
     assert re.fullmatch(r"[0-9a-f]{40}", cfg["revision"])
     if cfg["license"].startswith("llama"):
         assert cfg["name"].startswith("Llama")  # required by the Llama 3.2 licence
-    for src in export.LICENSE_FILES[cfg["license"]]:
+    for name in export.OWN_LICENSES:
+        assert "Copyright (c) 2026 HiTechCloud" in (data.ROOT / name).read_text("utf-8")
+    for src in export.BASE_LICENSE_FILES[cfg["license"]]:
         assert (data.ROOT / "licenses" / src).exists()
     run = dict(
         steps=1, planned_steps=1, epochs=1, tokens=1, minutes=1, dtype="x", device="x", loss_first=1, loss_last=1
@@ -124,9 +126,9 @@ def test_config_and_card(path):
     cfg["adapter_only"] = bool(cfg.get("load_in_4bit"))
     text = export.card(cfg, "1.0.0", run, stats, report(), report())
     front = yaml.safe_load(text.split("---")[1])
-    assert front["base_model"] == cfg["base_model"] and front["license"] == cfg["license"]
+    assert front["base_model"] == cfg["base_model"] and front["license"] == "other"
     assert ("uncensored" in front["tags"]) == cfg["uncensored_base"]
-    assert cfg["base_model"] in export.notice(cfg)
+    assert cfg["base_model"] in export.notice(cfg) and cfg["license"] in export.notice(cfg)
 
 
 def test_plan_skips_released_and_gpu_models():

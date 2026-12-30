@@ -96,4 +96,4 @@ hf upload TEN_TO_CHUC/HiTechCloud-Assistant-1.7B model
 
 ## Đặt tên và ghi công
 
-Tên có thể đổi trong `configs/`, nhưng model card và `NOTICE` phải ghi mô hình gốc. Giấy phép Llama 3.2 buộc tên bắt đầu bằng "Llama" và phải có dòng "Built with Llama".
+Tên có thể đổi trong `configs/`, nhưng model card và `NOTICE` phải ghi mô hình gốc, và bản phát hành phải kèm giấy phép của mô hình gốc (`LICENSE-BASE-MODEL`). Giấy phép Llama 3.2 buộc tên bắt đầu bằng "Llama" và phải có dòng "Built with Llama".

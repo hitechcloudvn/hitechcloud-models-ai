@@ -1,9 +1,10 @@
 HiTechCloud models
 Copyright 2026 HiTechCloud
 
-Code, documentation and images in this repository: MIT + No Claude License, LicenseRef-MITNC-1.0 (LICENSE).
-Versions published before this change stay under the Apache License 2.0.
-The LICENSE file does not cover the material listed below, the texts in licenses/, or the released models.
+Code, documentation and images in this repository, and HiTechCloud's modifications in models released with
+both files: LicenseRef-MITNC-1.0 (No Claude, LICENSE) AND LicenseRef-MITNC-1.1 (No Capture, LICENSE-MITNC-1.1).
+Both licences apply together. Versions and models published without these files stay under the licence they were
+released with. These licences do not cover the third-party material below, the original models, or licenses/.
 
 Content under data/raw and data/curated/legal_titles.json: © HiTechCloud, all rights reserved. It is kept
 here so that builds are reproducible and is not licensed for other use.
@@ -15,4 +16,4 @@ lists each source, revision, licence and checksum:
 - https://dichvucong.gdt.gov.vn, public procedure pages of the tax authority, reuse with attribution
 - chuongkt/vietnam-administrative-units, CC BY 4.0 (diachiviet.com)
 - CohereLabs/aya_dataset, Apache License 2.0
-Each released model carries its own LICENSE and NOTICE naming the original model it derives from.
+Each released model carries the original model's licence (LICENSE-BASE-MODEL) and a NOTICE naming that model.

@@ -74,8 +74,13 @@ Mô hình học từ nội dung đã công bố trên website HiTechCloud và, t
 
 ## Giấy phép
 
-Mã nguồn, tài liệu và hình ảnh của dự án theo [MIT + No Claude License (MITNC-1.0)](LICENSE): được dùng, sửa đổi và thương mại hoá tự do, trừ Anthropic và các hệ thống hoạt động vì lợi ích của Anthropic. Đây là giấy phép công khai mã nguồn, không phải giấy phép nguồn mở theo OSI. Các phiên bản công bố trước đó vẫn theo Apache-2.0.
+Mã nguồn, tài liệu, hình ảnh và phần tinh chỉnh của HiTechCloud trong các mô hình phát hành kèm hai tệp này áp dụng **đồng thời** hai giấy phép:
 
-Các mô hình theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Nội dung website trong `data/raw` thuộc bản quyền HiTechCloud; `data/gov` theo giấy phép của từng nguồn. Chi tiết trong [NOTICE](NOTICE).
+- [MIT + No Claude License (MITNC-1.0)](LICENSE): không cấp quyền cho Anthropic và các hệ thống hoạt động vì lợi ích của Anthropic.
+- [MIT + No Capture License (MITNC-1.1)](LICENSE-MITNC-1.1): không cấp quyền cho các đơn vị làm AI hạn chế nghiên cứu công khai hoặc chỉ mở mô hình mạnh cho nhóm được chọn.
+
+Mọi người khác được dùng, sửa đổi và thương mại hoá tự do. Đây là giấy phép công khai mã nguồn, không phải giấy phép nguồn mở theo OSI.
+
+Mô hình gốc vẫn theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Phiên bản và mô hình phát hành không kèm hai tệp này giữ giấy phép ghi trong bản đó. Nội dung website trong `data/raw` thuộc bản quyền HiTechCloud; `data/gov` theo giấy phép của từng nguồn. Chi tiết trong [NOTICE](NOTICE).
 
 Muốn tự huấn luyện hoặc đóng góp: xem [Tài liệu kỹ thuật](docs/DEVELOPMENT.md).
