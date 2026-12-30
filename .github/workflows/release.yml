@@ -13,6 +13,9 @@ on:
       run_id:
         description: "Publish the model from this earlier run instead of training it again"
         default: ""
+      resume_run_id:
+        description: "Keep training the model from this earlier run, then benchmark and publish it"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -34,7 +37,7 @@ jobs:
           python -m pipeline.plan tags.txt "$MODEL" >> "$GITHUB_OUTPUT"
   model:
     needs: plan
-    if: needs.plan.outputs.models != '[]' && !inputs.run_id
+    if: needs.plan.outputs.models != '[]' && !inputs.run_id && (inputs.model || !inputs.resume_run_id)
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +50,7 @@ jobs:
       model: ${{ matrix.model }}
       runner: ${{ matrix.runner }}
       version: ${{ needs.plan.outputs.version }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
   republish:
     needs: plan
     if: needs.plan.outputs.models != '[]' && inputs.model && inputs.run_id
