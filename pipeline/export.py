@@ -15,9 +15,12 @@ from pipeline.data import ROOT
 from pipeline.evaluate import table
 from pipeline.sources import SOURCES
 
-LICENSE_FILES = {
-    "apache-2.0": {"APACHE-2.0.txt": "LICENSE"},
-    "llama3.2": {"LLAMA-3.2.txt": "LICENSE", "LLAMA-3.2-USE-POLICY.md": "USE_POLICY.md"},
+# HiTechCloud's own work: both licences apply together, so an exclusion in either one holds.
+OWN_LICENSES = ("LICENSE", "LICENSE-MITNC-1.1")
+# The original model's licence always travels with the tuned model.
+BASE_LICENSE_FILES = {
+    "apache-2.0": {"APACHE-2.0.txt": "LICENSE-BASE-MODEL"},
+    "llama3.2": {"LLAMA-3.2.txt": "LICENSE-BASE-MODEL", "LLAMA-3.2-USE-POLICY.md": "USE_POLICY.md"},
 }
 
 
@@ -26,6 +29,9 @@ def notice(cfg):
         f"{cfg['name']}\nCopyright 2026 HiTechCloud\n\n{cfg['notice']}\n\n"
         f"HiTechCloud modified the original model {cfg['base_model']} (revision {cfg['revision']}) "
         "by LoRA fine-tuning on published HiTechCloud content and on the openly licensed data below.\n\n"
+        "HiTechCloud's modifications are licensed under LicenseRef-MITNC-1.0 (LICENSE) AND LicenseRef-MITNC-1.1 "
+        "(LICENSE-MITNC-1.1); both apply. The original model stays under its own licence, "
+        f"{cfg['license']} (LICENSE-BASE-MODEL), and the data under the licences listed here.\n\n"
         + "".join(
             f"- {s['name']} ({s['license']}): {s['origin']}. Selected and reformatted.\n" for s in SOURCES.values()
         )
@@ -37,7 +43,9 @@ def card(cfg, version, summary, stats, base, tuned):
     meta = [
         "---",
         "language: [vi, en]",
-        f"license: {cfg['license']}",
+        "license: other",
+        "license_name: mitnc-1.0-and-mitnc-1.1",
+        "license_link: LICENSE",
         f"library_name: {'peft' if adapter_only else 'transformers'}",
         "pipeline_tag: text-generation",
         f"base_model: {cfg['base_model']}",
@@ -65,7 +73,9 @@ def card(cfg, version, summary, stats, base, tuned):
     out += [
         "## Model Overview",
         f"- **Developer:** HiTechCloud\n- **Base model:** {cfg['base_model']} @ `{cfg['revision'][:12]}`\n"
-        f"- **License:** {cfg['license']} (xem `LICENSE`, `NOTICE`)\n"
+        "- **License:** phần tinh chỉnh của HiTechCloud theo đồng thời MITNC-1.0 (No Claude, `LICENSE`) và MITNC-1.1 "
+        "(No Capture, `LICENSE-MITNC-1.1`); mô hình gốc giữ giấy phép "
+        f"{cfg['license']} (`LICENSE-BASE-MODEL`). Xem `NOTICE`\n"
         f"- **Release date:** {datetime.date.today().isoformat()}\n"
         "- **Input / Output:** văn bản / văn bản, định dạng ChatML",
         "## Training",
@@ -180,7 +190,9 @@ def main():
         cfg["generation_prefix"] = prompt.rsplit("<|im_start|>assistant\n", 1)[-1]
         (args.out / "Modelfile").write_text(modelfile(cfg, f"{cfg['name']}-Q4_K_M.gguf"), "utf-8")
 
-    for src, dst in LICENSE_FILES[cfg["license"]].items():
+    for name in OWN_LICENSES:
+        shutil.copy2(ROOT / name, args.out / name)
+    for src, dst in BASE_LICENSE_FILES[cfg["license"]].items():
         shutil.copy2(ROOT / "licenses" / src, args.out / dst)
     (args.out / "NOTICE").write_text(notice(cfg), "utf-8")
     (args.out / "README.md").write_text(card(cfg, args.version, summary, stats, base, tuned), "utf-8")

@@ -183,7 +183,7 @@ def models_markdown(models):
     parts = []
     for m in models.values():
         status = "thử nghiệm" if m["experimental"] else "chính thức"
-        head = f"### {m['name']}\n\nPhát triển từ `{m['base_model']}` · giấy phép {m['license']} · bản {status}"
+        head = f"### {m['name']}\n\nPhát triển từ `{m['base_model']}` · mô hình gốc theo {m['license']} · bản {status}"
         if not m["version"]:
             parts.append(f"{head}\n\nChưa phát hành.")
             continue

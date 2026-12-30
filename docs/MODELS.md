@@ -26,7 +26,7 @@ Bản chính thức chỉ được phát hành khi không kém mô hình gốc �
 <!-- models:start -->
 ### HiTechCloud-Assistant-1.7B
 
-Phát triển từ `Qwen/Qwen3-1.7B` · giấy phép apache-2.0 · bản chính thức · GGUF Q4 1.1 GB
+Phát triển từ `Qwen/Qwen3-1.7B` · mô hình gốc theo apache-2.0 · bản chính thức · GGUF Q4 1.1 GB
 
 [Tải v1.0.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-assistant-1.7b-v1.0.0)
 
@@ -43,13 +43,13 @@ Phát triển từ `Qwen/Qwen3-1.7B` · giấy phép apache-2.0 · bản chính 
 
 ### HiTechCloud-Assistant-4B
 
-Phát triển từ `Qwen/Qwen3-4B` · giấy phép apache-2.0 · bản chính thức
+Phát triển từ `Qwen/Qwen3-4B` · mô hình gốc theo apache-2.0 · bản chính thức
 
 Chưa phát hành.
 
 ### HiTechCloud-Assistant-6B-Experimental
 
-Phát triển từ `01-ai/Yi-1.5-6B-Chat` · giấy phép apache-2.0 · bản thử nghiệm
+Phát triển từ `01-ai/Yi-1.5-6B-Chat` · mô hình gốc theo apache-2.0 · bản thử nghiệm
 
 [Tải v1.0.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-assistant-6b-experimental-v1.0.0)
 
@@ -66,7 +66,7 @@ Phát triển từ `01-ai/Yi-1.5-6B-Chat` · giấy phép apache-2.0 · bản th
 
 ### HiTechCloud-Assistant-8B-Experimental
 
-Phát triển từ `Qwen/Qwen3-8B` · giấy phép apache-2.0 · bản thử nghiệm
+Phát triển từ `Qwen/Qwen3-8B` · mô hình gốc theo apache-2.0 · bản thử nghiệm
 
 [Tải v1.0.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-assistant-8b-experimental-v1.0.0)
 
@@ -83,7 +83,7 @@ Phát triển từ `Qwen/Qwen3-8B` · giấy phép apache-2.0 · bản thử ngh
 
 ### HiTechCloud-Open-0.5B
 
-Phát triển từ `dphn/dolphin-2.9.3-qwen2-0.5b` · giấy phép apache-2.0 · bản chính thức · GGUF Q4 0.4 GB
+Phát triển từ `dphn/dolphin-2.9.3-qwen2-0.5b` · mô hình gốc theo apache-2.0 · bản chính thức · GGUF Q4 0.4 GB
 
 [Tải v1.0.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-open-0.5b-v1.0.0)
 
@@ -100,7 +100,7 @@ Phát triển từ `dphn/dolphin-2.9.3-qwen2-0.5b` · giấy phép apache-2.0 ·
 
 ### HiTechCloud-Open-1.5B
 
-Phát triển từ `dphn/dolphin-2.9.3-qwen2-1.5b` · giấy phép apache-2.0 · bản chính thức · GGUF Q4 1.0 GB
+Phát triển từ `dphn/dolphin-2.9.3-qwen2-1.5b` · mô hình gốc theo apache-2.0 · bản chính thức · GGUF Q4 1.0 GB
 
 [Tải v1.0.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-open-1.5b-v1.0.0)
 
@@ -117,7 +117,7 @@ Phát triển từ `dphn/dolphin-2.9.3-qwen2-1.5b` · giấy phép apache-2.0 ·
 
 ### HiTechCloud-Open-2B
 
-Phát triển từ `2Beyes/Aurum-2B-v1-Uncensored` · giấy phép apache-2.0 · bản thử nghiệm · GGUF Q4 1.3 GB
+Phát triển từ `2Beyes/Aurum-2B-v1-Uncensored` · mô hình gốc theo apache-2.0 · bản thử nghiệm · GGUF Q4 1.3 GB
 
 [Tải v1.0.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-open-2b-v1.0.0)
 
@@ -134,7 +134,7 @@ Phát triển từ `2Beyes/Aurum-2B-v1-Uncensored` · giấy phép apache-2.0 ·
 
 ### Llama-HiTechCloud-Open-3B
 
-Phát triển từ `dphn/Dolphin3.0-Llama3.2-3B` · giấy phép llama3.2 · bản chính thức
+Phát triển từ `dphn/Dolphin3.0-Llama3.2-3B` · mô hình gốc theo llama3.2 · bản chính thức
 
 Chưa phát hành.
 <!-- models:end -->
