@@ -6,6 +6,7 @@ on:
       runner: { type: string, required: true }
       version: { type: string, required: true }
       rounds: { type: number, default: 1 }
+      shards: { type: string, default: "[0]", description: "JSON list; each entry benchmarks its share of the questions" }
       resume_run_id: { type: string, default: "" }
       bench_run_id: { type: string, default: "" }
 permissions:
@@ -58,6 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         which: [base, tuned]
+        shard: ${{ fromJSON(inputs.shards) }}
     runs-on: ${{ fromJSON(inputs.runner) }}
     timeout-minutes: 350
     steps:
@@ -73,12 +75,16 @@ jobs:
           github-token: ${{ github.token }}
       - env:
           ADAPTER: ${{ matrix.which == 'tuned' && '--adapter build/adapter' || '' }}
-          OUT: build/${{ matrix.which }}.json
-        run: python -m pipeline.evaluate --config "$CONFIG" --data build/data --out "$OUT" $ADAPTER
+          OUT: build/${{ matrix.which }}-${{ matrix.shard }}.json
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          python -m pipeline.evaluate --config "$CONFIG" --data build/data --out "$OUT" \
+            --shard "$SHARD/$(jq length <<< "$SHARDS")" $ADAPTER
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.model }}-${{ matrix.which }}
-          path: build/${{ matrix.which }}.json
+          name: ${{ inputs.model }}-${{ matrix.which }}-${{ matrix.shard }}
+          path: build/${{ matrix.which }}-${{ matrix.shard }}.json
   package:
     needs: benchmark
     if: ${{ !cancelled() && needs.benchmark.result == 'success' }}

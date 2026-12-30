@@ -25,6 +25,7 @@ def plan(tags, wanted, version, folder=Path("configs")):
                     "runner": json.dumps(runner),
                     "rounds": train.get("rounds", 1),
                     "resume_run_id": str(train.get("resume_run_id", "")),
+                    "shards": json.dumps(list(range(cfg["eval"].get("shards", 1)))),
                 }
             )
     if wanted and not (folder / f"{wanted}.yaml").exists():

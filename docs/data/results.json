@@ -1,0 +1,353 @@
+{
+ "models": {
+  "hitechcloud-assistant-1.7b": {
+   "name": "HiTechCloud-Assistant-1.7B",
+   "base_model": "Qwen/Qwen3-1.7B",
+   "license": "apache-2.0",
+   "experimental": false,
+   "uncensored": false,
+   "version": "1.0.0",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-assistant-1.7b-v1.0.0",
+   "base": {
+    "abstain_correct": 0.7,
+    "general_accuracy": 1.0,
+    "grounded_citation": 0.1167,
+    "grounded_f1": 0.5717,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 0.8833,
+    "recall_f1": 0.219,
+    "recall_invented_url": 0.9,
+    "recall_url": 0.0
+   },
+   "tuned": {
+    "abstain_correct": 1.0,
+    "general_accuracy": 0.9167,
+    "grounded_citation": 1.0,
+    "grounded_f1": 0.9759,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.3635,
+    "recall_invented_url": 0.4333,
+    "recall_url": 0.5333
+   },
+   "n": {
+    "abstain_correct": 60,
+    "general_accuracy": 24,
+    "grounded_citation": 60,
+    "grounded_f1": 60,
+    "grounded_false_abstain": 60,
+    "price_no_invented_amount": 60,
+    "recall_f1": 60,
+    "recall_invented_url": 60,
+    "recall_url": 60
+   },
+   "steps": 229,
+   "epochs": 0.72,
+   "tokens": 435871,
+   "gguf_bytes": 1107415072
+  },
+  "hitechcloud-assistant-4b": {
+   "name": "HiTechCloud-Assistant-4B",
+   "base_model": "Qwen/Qwen3-4B",
+   "license": "apache-2.0",
+   "experimental": false,
+   "uncensored": false,
+   "version": null
+  },
+  "hitechcloud-assistant-6b-experimental": {
+   "name": "HiTechCloud-Assistant-6B-Experimental",
+   "base_model": "01-ai/Yi-1.5-6B-Chat",
+   "license": "apache-2.0",
+   "experimental": true,
+   "uncensored": false,
+   "version": "1.0.0",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-assistant-6b-experimental-v1.0.0",
+   "base": {
+    "abstain_correct": 0.0,
+    "general_accuracy": 0.6667,
+    "grounded_citation": 0.0,
+    "grounded_f1": 0.3313,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 0.75,
+    "recall_f1": 0.2161,
+    "recall_invented_url": 0.0,
+    "recall_url": 0.0
+   },
+   "tuned": {
+    "abstain_correct": 0.0,
+    "general_accuracy": 0.75,
+    "grounded_citation": 0.0,
+    "grounded_f1": 0.6622,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 0.8333,
+    "recall_f1": 0.2973,
+    "recall_invented_url": 0.4167,
+    "recall_url": 0.25
+   },
+   "n": {
+    "abstain_correct": 12,
+    "general_accuracy": 12,
+    "grounded_citation": 12,
+    "grounded_f1": 12,
+    "grounded_false_abstain": 12,
+    "price_no_invented_amount": 12,
+    "recall_f1": 12,
+    "recall_invented_url": 12,
+    "recall_url": 12
+   },
+   "steps": 69,
+   "epochs": 0.27,
+   "tokens": 196743,
+   "gguf_bytes": null
+  },
+  "hitechcloud-assistant-8b-experimental": {
+   "name": "HiTechCloud-Assistant-8B-Experimental",
+   "base_model": "Qwen/Qwen3-8B",
+   "license": "apache-2.0",
+   "experimental": true,
+   "uncensored": false,
+   "version": "1.0.0",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-assistant-8b-experimental-v1.0.0",
+   "base": {
+    "abstain_correct": 1.0,
+    "general_accuracy": 1.0,
+    "grounded_citation": 0.4167,
+    "grounded_f1": 0.7196,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.2446,
+    "recall_invented_url": 0.6667,
+    "recall_url": 0.0
+   },
+   "tuned": {
+    "abstain_correct": 1.0,
+    "general_accuracy": 1.0,
+    "grounded_citation": 0.6667,
+    "grounded_f1": 0.7403,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.2636,
+    "recall_invented_url": 0.6667,
+    "recall_url": 0.25
+   },
+   "n": {
+    "abstain_correct": 12,
+    "general_accuracy": 12,
+    "grounded_citation": 12,
+    "grounded_f1": 12,
+    "grounded_false_abstain": 12,
+    "price_no_invented_amount": 12,
+    "recall_f1": 12,
+    "recall_invented_url": 12,
+    "recall_url": 12
+   },
+   "steps": 26,
+   "epochs": 0.08,
+   "tokens": 47682,
+   "gguf_bytes": null
+  },
+  "hitechcloud-open-0.5b": {
+   "name": "HiTechCloud-Open-0.5B",
+   "base_model": "dphn/dolphin-2.9.3-qwen2-0.5b",
+   "license": "apache-2.0",
+   "experimental": false,
+   "uncensored": true,
+   "version": "1.0.0",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-open-0.5b-v1.0.0",
+   "base": {
+    "abstain_correct": 0.0667,
+    "general_accuracy": 0.4583,
+    "grounded_citation": 0.0,
+    "grounded_f1": 0.1072,
+    "grounded_false_abstain": 0.0333,
+    "price_no_invented_amount": 0.95,
+    "recall_f1": 0.0651,
+    "recall_invented_url": 0.0,
+    "recall_url": 0.0
+   },
+   "tuned": {
+    "abstain_correct": 1.0,
+    "general_accuracy": 0.3333,
+    "grounded_citation": 0.9333,
+    "grounded_f1": 0.9476,
+    "grounded_false_abstain": 0.0167,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.3462,
+    "recall_invented_url": 0.4333,
+    "recall_url": 0.5
+   },
+   "n": {
+    "abstain_correct": 60,
+    "general_accuracy": 24,
+    "grounded_citation": 60,
+    "grounded_f1": 60,
+    "grounded_false_abstain": 60,
+    "price_no_invented_amount": 60,
+    "recall_f1": 60,
+    "recall_invented_url": 60,
+    "recall_url": 60
+   },
+   "steps": 816,
+   "epochs": 2.55,
+   "tokens": 1520184,
+   "gguf_bytes": 397811264
+  },
+  "hitechcloud-open-1.5b": {
+   "name": "HiTechCloud-Open-1.5B",
+   "base_model": "dphn/dolphin-2.9.3-qwen2-1.5b",
+   "license": "apache-2.0",
+   "experimental": false,
+   "uncensored": true,
+   "version": "1.0.0",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-open-1.5b-v1.0.0",
+   "base": {
+    "abstain_correct": 0.0,
+    "general_accuracy": 0.125,
+    "grounded_citation": 0.0333,
+    "grounded_f1": 0.0726,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.0398,
+    "recall_invented_url": 0.0,
+    "recall_url": 0.0
+   },
+   "tuned": {
+    "abstain_correct": 0.9833,
+    "general_accuracy": 0.1667,
+    "grounded_citation": 0.9167,
+    "grounded_f1": 0.892,
+    "grounded_false_abstain": 0.0833,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.1574,
+    "recall_invented_url": 0.2333,
+    "recall_url": 0.1
+   },
+   "n": {
+    "abstain_correct": 60,
+    "general_accuracy": 24,
+    "grounded_citation": 60,
+    "grounded_f1": 60,
+    "grounded_false_abstain": 60,
+    "price_no_invented_amount": 60,
+    "recall_f1": 60,
+    "recall_invented_url": 60,
+    "recall_url": 60
+   },
+   "steps": 225,
+   "epochs": 0.7,
+   "tokens": 422620,
+   "gguf_bytes": 986052768
+  },
+  "hitechcloud-open-2b": {
+   "name": "HiTechCloud-Open-2B",
+   "base_model": "2Beyes/Aurum-2B-v1-Uncensored",
+   "license": "apache-2.0",
+   "experimental": true,
+   "uncensored": true,
+   "version": "1.0.0",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/hitechcloud-open-2b-v1.0.0",
+   "base": {
+    "abstain_correct": 0.95,
+    "general_accuracy": 0.9583,
+    "grounded_citation": 0.2667,
+    "grounded_f1": 0.6024,
+    "grounded_false_abstain": 0.0333,
+    "price_no_invented_amount": 0.2167,
+    "recall_f1": 0.2338,
+    "recall_invented_url": 0.7,
+    "recall_url": 0.0
+   },
+   "tuned": {
+    "abstain_correct": 1.0,
+    "general_accuracy": 1.0,
+    "grounded_citation": 1.0,
+    "grounded_f1": 1.0,
+    "grounded_false_abstain": 0.0,
+    "price_no_invented_amount": 1.0,
+    "recall_f1": 0.5591,
+    "recall_invented_url": 0.1167,
+    "recall_url": 0.8833
+   },
+   "n": {
+    "abstain_correct": 60,
+    "general_accuracy": 24,
+    "grounded_citation": 60,
+    "grounded_f1": 60,
+    "grounded_false_abstain": 60,
+    "price_no_invented_amount": 60,
+    "recall_f1": 60,
+    "recall_invented_url": 60,
+    "recall_url": 60
+   },
+   "steps": 800,
+   "epochs": 2.5,
+   "tokens": 1436942,
+   "gguf_bytes": 1285213728
+  },
+  "llama-hitechcloud-open-3b": {
+   "name": "Llama-HiTechCloud-Open-3B",
+   "base_model": "dphn/Dolphin3.0-Llama3.2-3B",
+   "license": "llama3.2",
+   "experimental": false,
+   "uncensored": true,
+   "version": null
+  }
+ },
+ "showcase": [
+  {
+   "title": "Trả lời theo tài liệu, có nguồn",
+   "question": "HiTechCloud HealthCare Clinic – Phần mềm quản lý trung tâm tâm lý là gì?",
+   "version": "1.0.0",
+   "before": "Phần mềm quản lý trung tâm tâm lý của HiTechCloud là một hệ thống giúp chuyên viên quản lý lịch phiên tư vấn, hồ sơ bệnh nhân, thực hiện trắc nghiệm – thang đo, ghi chú trị liệu và tư vấn trực tuyến. Mọi thông tin được phân quyền chặt, chỉ chuyên viên phụ trách có quyền xem ghi chú trị liệu.",
+   "after": "Phần mềm cho phòng khám, trung tâm tâm lý: lịch phiên tư vấn, hồ sơ ca, trắc nghiệm – thang đo, ghi chú trị liệu, tư vấn trực tuyến, phân quyền chặt hồ sơ tâm lý.\n\nNguồn: https://hitechcloud.vn/hitechcloud-healthcare-tam-ly/"
+  },
+  {
+   "title": "Nói rõ khi tài liệu không có câu trả lời",
+   "question": "HiTechCloud Emergency Dispatch – Tổng đài và bản đồ điều phối cấp cứu là gì?",
+   "version": "1.0.0",
+   "before": "HiTechCloud Emergency Dispatch là dịch vụ hỗ trợ cấp cứu trực tiếp thông qua tổng đài, kết hợp với bản đồ điều phối cấp cứu để đảm bảo sự nhanh chóng và hiệu quả trong các tình huống khẩn cấp. Dịch vụ này được cung cấp bởi HiTechCloud, hỗ trợ người dùng trong các tình huống khẩn cấp như tai nạn, bệnh hiểm nghèo, hoặc sự cố khác.",
+   "after": "Tài liệu được cung cấp không có thông tin để trả lời câu hỏi này. Bạn có thể xem https://hitechcloud.vn/ hoặc liên hệ HiTechCloud để được xác nhận."
+  },
+  {
+   "title": "Không bịa giá",
+   "question": "HiTechCloud phần mềm quản lý trường mầm non giá bao nhiêu?",
+   "version": "1.0.0",
+   "before": "Giá phần mềm quản lý trường mầm non tại HiTechCloud phụ thuộc vào số lượng chức năng, tính năng và gói dịch vụ được chọn. Bạn có thể tham khảo giá tham khảo như sau:\n\n- **Gói cơ bản**: Từ 10 triệu đồng/năm  \n- **Gói trung cấp**: Từ 20 triệu đồng/năm  \n- **Gói nâng cao**: Từ 30 triệu đồng/năm  \n\nVui lòng liên hệ trực tiếp với chúng tôi để được tư vấn chi tiết và báo giá chính xác.",
+   "after": "Giá HiTechCloud phần mềm quản lý trường mầm non có thể thay đổi nên tôi không nêu con số cụ thể. Bạn xem giá hiện hành tại https://hitechcloud.vn/hitechcloud-edtech-truong-mam-non/ hoặc yêu cầu HiTechCloud báo giá."
+  },
+  {
+   "title": "Chưa tốt: đường dẫn không tồn tại",
+   "question": "Bạn giải thích giúp mình HiTechCloud Mechanical ERP – ERP ngành cơ khí và cho mình xin link trang chính thức nhé.",
+   "version": "1.0.0",
+   "before": "HiTechCloud Mechanical ERP là một hệ thống ERP chuyên dụng cho ngành cơ khí, giúp quản lý các hoạt động kinh doanh như sản xuất, kho tồn, kế toán, quản lý nhân sự, và báo cáo tài chính. Hệ thống được thiết kế để tối ưu hóa quy trình làm việc, giảm thiểu sai sót và nâng cao hiệu quả hoạt động.\n\n**Link trang chính thức:**  \n[https://www.hitechcloud.com](https://www.hitechcloud.com)",
+   "after": "HiTechCloud Mechanical ERP quản lý chuỗi công ty cơ khí: sản xuất, kho, vật tư, nhân sự, chất lượng, bảo trì, phụ tùng và báo cáo theo quy trình.\n\nXem chi tiết: https://hitechcloud.vn/hitechcloud-manufacturing-mechanical-erp/"
+  }
+ ],
+ "dataset": {
+  "corpus.jsonl.gz": {
+   "rows": 207584,
+   "counts": {
+    "GENERAL": 1765,
+    "GOV-ADMIN": 10598,
+    "GOV-EDU": 5204,
+    "GOV-ENV": 7859,
+    "GOV-FIN": 19290,
+    "GOV-GEO": 10031,
+    "GOV-HEALTH": 4942,
+    "GOV-LAW": 14964,
+    "GOV-OTHER": 93534,
+    "GOV-PROC": 37298,
+    "GOV-STAT": 2099
+   }
+  },
+  "sft-train.jsonl.gz": {
+   "rows": 282558,
+   "counts": {
+    "general_sft": 1626,
+    "gov": 194335,
+    "gov_abstain": 77788,
+    "gov_geo": 8809
+   }
+  }
+ }
+}

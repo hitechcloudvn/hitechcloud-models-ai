@@ -91,6 +91,7 @@ jobs:
       version: ${{ needs.plan.outputs.version }}
       rounds: ${{ matrix.rounds }}
       resume_run_id: ${{ inputs.resume_run_id || matrix.resume_run_id }}
+      shards: ${{ matrix.shards }}
       bench_run_id: ${{ inputs.bench_run_id || '' }}
   republish:
     needs: plan

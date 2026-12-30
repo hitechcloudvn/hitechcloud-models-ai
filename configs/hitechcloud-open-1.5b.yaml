@@ -16,6 +16,7 @@ train:
   epochs: 3
   lr: 1.0e-4
   max_length: 1024
+  gradient_checkpointing: true  # long rows need up to 3x the memory without it
   grad_accum: 8
   micro_batch_tokens: 640
   lora_r: 16
@@ -23,6 +24,7 @@ train:
   lora_dropout: 0.0
   target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
 eval:
+  shards: 2
   per_task: 40
   batch_size: 6
   max_new_tokens: 224

@@ -156,3 +156,16 @@ def test_compute_in_fp32_matches_a_full_fp32_model():
     assert out.dtype == torch.float32
     assert torch.allclose(out, full(x).logits, atol=1e-5)
     assert half.model.layers[0].mlp.up_proj.weight.dtype == torch.bfloat16
+
+
+def test_merged_shards_equal_one_run():
+    outputs = [
+        {"scores": {"grounded_f1": i / 7}} if i % 2 else {"scores": {"general_accuracy": i % 3}} for i in range(9)
+    ]
+    whole = evaluate.summarise("m", [[0], 1], outputs)
+    parts = [evaluate.summarise("m", [[i], 3], outputs[i::3]) for i in range(3)]
+    merged = evaluate.merge(parts[::-1])
+    assert (merged["metrics"], merged["n"]) == (whole["metrics"], whole["n"])
+    for bad in (parts[:2], [parts[0], *parts[:2]], [*parts[:2], evaluate.summarise("other", [[2], 3], [])]):
+        with pytest.raises(SystemExit):
+            evaluate.merge(bad)
