@@ -22,5 +22,5 @@ train:
   target_modules: [q_proj, k_proj, v_proj, o_proj]
 eval:
   per_task: 12
-  batch_size: 4
+  batch_size: 16  # decoding 4-bit weights costs the same for one row or many
   max_new_tokens: 96

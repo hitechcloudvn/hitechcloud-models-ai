@@ -5,7 +5,8 @@ on:
       model: { type: string, required: true }
       runner: { type: string, required: true }
       version: { type: string, required: true }
-      run_id: { type: string, required: true, description: "Run that holds the trained adapter and benchmarks" }
+      run_id: { type: string, required: true, description: "Run that holds the benchmarks" }
+      train_run_id: { type: string, default: "", description: "Run that holds the trained adapter, if another one" }
 permissions:
   contents: read
 env:
@@ -23,7 +24,7 @@ jobs:
         with:
           name: ${{ inputs.model }}-train
           path: build
-          run-id: ${{ inputs.run_id }}
+          run-id: ${{ inputs.train_run_id || inputs.run_id }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
