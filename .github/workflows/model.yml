@@ -51,80 +51,14 @@ jobs:
         with:
           name: ${{ inputs.model }}-${{ matrix.which }}
           path: build/${{ matrix.which }}.json
-  release:
+  package:
     needs: benchmark
-    runs-on: ${{ fromJSON(inputs.runner) }}
-    timeout-minutes: 120
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.model }}-train
-          path: build
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: ${{ inputs.model }}-{base,tuned}
-          merge-multiple: true
-          path: build
-      - uses: ./.github/actions/setup
-        with:
-          config: ${{ env.CONFIG }}
-      - name: Quality gate
-        id: gate
-        run: |
-          EXPERIMENTAL=$(python -c "import yaml,os;print(yaml.safe_load(open(os.environ['CONFIG']))['experimental'])")
-          echo "experimental=$EXPERIMENTAL" >> "$GITHUB_OUTPUT"
-          set +e
-          python -m pipeline.evaluate --compare build/base.json build/tuned.json > table.md 2> gate.txt
-          code=$?
-          cat table.md gate.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          # Experimental models are published as pre-releases with their scores, good or bad.
-          [ "$EXPERIMENTAL" = True ] || exit $code
-      - name: Export
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          python -m pipeline.export --config "$CONFIG" --adapter build/adapter --data build/data \
-            --base-report build/base.json --tuned-report build/tuned.json --version "$VERSION" --out build/release
-      - name: GGUF
-        run: |
-          [ -f build/release/Modelfile ] || exit 0
-          git clone -q --depth 1 --branch "$LLAMA_CPP" https://github.com/ggml-org/llama.cpp /tmp/llama
-          pip install -q /tmp/llama/gguf-py
-          cmake -S /tmp/llama -B /tmp/llama/b -DGGML_NATIVE=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
-          cmake --build /tmp/llama/b -j4 --target llama-quantize llama-completion > /dev/null
-          NAME=$(python -c "import yaml,os;print(yaml.safe_load(open(os.environ['CONFIG']))['name'])")
-          python /tmp/llama/convert_hf_to_gguf.py build/release --outtype bf16 --outfile /tmp/model.gguf
-          for q in Q4_K_M Q8_0; do
-            /tmp/llama/b/bin/llama-quantize /tmp/model.gguf "build/release/$NAME-$q.gguf" $q 4 > /dev/null
-          done
-          # The quantised file must load and produce text before it ships.
-          /tmp/llama/b/bin/llama-completion -m "build/release/$NAME-Q4_K_M.gguf" -no-cnv -n 40 --temp 0 \
-            -p "$(printf '<|im_start|>user\nHiTechCloud là gì?<|im_end|>\n<|im_start|>assistant\n')" 2>/dev/null | tee /tmp/smoke.txt
-          [ "$(wc -c < /tmp/smoke.txt)" -gt 80 ]
-          # Q8 is optional; Q4 always ships, in parts if it is too big for one asset.
-          find build/release -name '*-Q8_0.gguf' -size +2047M -print -delete
-        env:
-          LLAMA_CPP: v1.2.0
-      - run: python -c "from pathlib import Path; from pipeline.export import write_checksums as w; w(Path('build/release'))"
-      - name: Split files above the 2 GiB asset limit
-        run: |
-          find build/release -name '*.gguf' -size +2047M | while read -r f; do
-            split -b 1900M -d "$f" "$f.part-" && rm "$f"
-          done
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.model }}-v${{ inputs.version }}
-          EXPERIMENTAL: ${{ steps.gate.outputs.experimental }}
-        run: |
-          NAME=$(python -c "import yaml,os;print(yaml.safe_load(open(os.environ['CONFIG']))['name'])")
-          awk 'n<2 { if (/^---$/) n++; next } { print }' build/release/README.md > notes.md  # drop front matter
-          FLAGS=()
-          [ "$EXPERIMENTAL" = True ] && FLAGS+=(--prerelease)
-          # Upload to a draft first, so a failed upload never leaves a half-filled public release.
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$NAME v${TAG##*-v}" --notes-file notes.md "${FLAGS[@]}"
-          gh release upload "$TAG" build/release/*
-          gh release edit "$TAG" --draft=false
+      actions: read
+    uses: ./.github/workflows/package.yml
+    with:
+      model: ${{ inputs.model }}
+      runner: ${{ inputs.runner }}
+      version: ${{ inputs.version }}
+      run_id: ${{ github.run_id }}

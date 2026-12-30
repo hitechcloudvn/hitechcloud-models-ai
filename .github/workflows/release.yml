@@ -10,6 +10,9 @@ on:
       model:
         description: "One config name (file name without .yaml). Empty: all that run on GitHub-hosted runners"
         default: ""
+      run_id:
+        description: "Publish the model from this earlier run instead of training it again"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -31,15 +34,28 @@ jobs:
           python -m pipeline.plan tags.txt "$MODEL" >> "$GITHUB_OUTPUT"
   model:
     needs: plan
-    if: needs.plan.outputs.models != '[]'
+    if: needs.plan.outputs.models != '[]' && !inputs.run_id
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.models) }}
     permissions:
       contents: write
+      actions: read
     uses: ./.github/workflows/model.yml
     with:
       model: ${{ matrix.model }}
       runner: ${{ matrix.runner }}
       version: ${{ needs.plan.outputs.version }}
+  republish:
+    needs: plan
+    if: needs.plan.outputs.models != '[]' && inputs.model && inputs.run_id
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/package.yml
+    with:
+      model: ${{ inputs.model }}
+      runner: ${{ fromJSON(needs.plan.outputs.models)[0].runner }}
+      version: ${{ needs.plan.outputs.version }}
+      run_id: ${{ inputs.run_id }}
