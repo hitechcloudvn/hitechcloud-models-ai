@@ -74,6 +74,8 @@ Mô hình học từ nội dung đã công bố trên website HiTechCloud và, t
 
 ## Giấy phép
 
-Mã nguồn theo Apache-2.0. Các mô hình theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Nội dung website trong `data/raw` thuộc bản quyền HiTechCloud; `data/gov` theo giấy phép của từng nguồn. Chi tiết trong [NOTICE](NOTICE).
+Mã nguồn, tài liệu và hình ảnh của dự án theo [MIT + No Claude License (MITNC-1.0)](LICENSE): được dùng, sửa đổi và thương mại hoá tự do, trừ Anthropic và các hệ thống hoạt động vì lợi ích của Anthropic. Đây là giấy phép công khai mã nguồn, không phải giấy phép nguồn mở theo OSI. Các phiên bản công bố trước đó vẫn theo Apache-2.0.
+
+Các mô hình theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Nội dung website trong `data/raw` thuộc bản quyền HiTechCloud; `data/gov` theo giấy phép của từng nguồn. Chi tiết trong [NOTICE](NOTICE).
 
 Muốn tự huấn luyện hoặc đóng góp: xem [Tài liệu kỹ thuật](docs/DEVELOPMENT.md).
