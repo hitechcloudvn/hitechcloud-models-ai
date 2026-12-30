@@ -38,6 +38,7 @@ Huấn luyện dừng khi hết số epoch hoặc hết `minutes`. `train.jsonl`
 
 Đổi `VERSION` trên nhánh `main`. Mọi mô hình không cần GPU chưa có bản phát hành cho phiên bản đó sẽ được huấn luyện, đo và phát hành.
 
+- `eval.shards` chia bộ câu hỏi đo cho nhiều máy chạy song song; kết quả gộp giống như đo một lượt.
 - `rounds` nối nhiều vòng liên tiếp; `resume_run_id` học tiếp từ bản trước. Mỗi vòng rút `dataset_rows` mẫu khác nhau từ bộ đầy đủ.
 - Mô hình 14B, 27B và 32B phải chạy tay theo tên cấu hình, trên máy có nhãn `self-hosted, gpu`.
 

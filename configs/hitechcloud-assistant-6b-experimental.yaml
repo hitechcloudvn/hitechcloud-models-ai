@@ -25,6 +25,7 @@ train:
   lora_dropout: 0.0
   target_modules: [q_proj, k_proj, v_proj, o_proj]
 eval:
+  shards: 6
   per_task: 12
   batch_size: 16  # decoding 4-bit weights costs the same for one row or many
   max_new_tokens: 224

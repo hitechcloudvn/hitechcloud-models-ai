@@ -28,7 +28,7 @@ jobs:
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
-          pattern: ${{ inputs.model }}-{base,tuned}
+          pattern: ${{ inputs.model }}-{base,tuned}*
           merge-multiple: true
           path: build
           run-id: ${{ inputs.run_id }}
@@ -41,6 +41,10 @@ jobs:
         run: |
           EXPERIMENTAL=$(python -c "import yaml,os;print(yaml.safe_load(open(os.environ['CONFIG']))['experimental'])")
           echo "experimental=$EXPERIMENTAL" >> "$GITHUB_OUTPUT"
+          # Runs from before the benchmark was sharded hold one whole report per side.
+          for side in base tuned; do
+            [ -f "build/$side.json" ] || python -m pipeline.evaluate --merge build/$side-*.json --out "build/$side.json"
+          done
           set +e
           python -m pipeline.evaluate --compare build/base.json build/tuned.json > table.md 2> gate.txt
           code=$?

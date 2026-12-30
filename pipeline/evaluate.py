@@ -1,7 +1,10 @@
 """Benchmark a base model or a base model plus adapter.
 
 Usage: python -m pipeline.evaluate --config C --data build/data --out base.json [--adapter build/adapter]
+       python -m pipeline.evaluate --merge base-0.json base-1.json --out base.json
        python -m pipeline.evaluate --compare base.json tuned.json
+
+--shard I/N answers every Nth batch, so slow models can share the questions between machines.
 """
 
 import argparse
@@ -95,6 +98,31 @@ def sample(rows, per_task, seed=7):
     return picked
 
 
+def summarise(model, shards, outputs):
+    sums = collections.defaultdict(list)
+    for o in outputs:
+        for k, v in o["scores"].items():
+            sums[k].append(v)
+    return {
+        "model": model,
+        "shards": shards,
+        "metrics": {k: round(sum(v) / len(v), 4) for k, v in sorted(sums.items())},
+        "n": {k: len(v) for k, v in sorted(sums.items())},
+        "outputs": outputs,
+    }
+
+
+def merge(reports):
+    """Join the reports of all shards; refuse a set with a shard missing or of mixed models."""
+    models = {r["model"] for r in reports}
+    held = sorted(i for r in reports for i in r["shards"][0])
+    totals = {r["shards"][1] for r in reports}
+    if len(models) != 1 or len(totals) != 1 or held != list(range(totals.copy().pop())):
+        raise SystemExit(f"cannot merge shards {held} of {totals} from {models}")
+    reports = sorted(reports, key=lambda r: r["shards"][0])
+    return summarise(models.pop(), [held, len(held)], [o for r in reports for o in r["outputs"]])
+
+
 def run(args):
     import torch
 
@@ -123,10 +151,11 @@ def run(args):
     items = sorted(((prompt_ids(tok, r["messages"][:-1]), r) for r in rows), key=lambda x: len(x[0]))
     stop = [tok.convert_tokens_to_ids("<|im_end|>"), tok.eos_token_id]
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
-    sums, outputs, started = collections.defaultdict(list), [], time.time()
+    outputs, started = [], time.time()
     bs = cfg["eval"]["batch_size"]
-    for i in range(0, len(items), bs):
-        chunk = items[i : i + bs]
+    shard, shards = map(int, args.shard.split("/"))
+    batches = [items[i : i + bs] for i in range(0, len(items), bs)][shard::shards]
+    for done, chunk in enumerate(batches, 1):
         width = max(len(ids) for ids, _ in chunk)
         x = torch.tensor([[pad] * (width - len(ids)) + ids for ids, _ in chunk], device=model.device)
         mask = torch.tensor([[0] * (width - len(ids)) + [1] * len(ids) for ids, _ in chunk], device=model.device)
@@ -138,17 +167,11 @@ def run(args):
         for (_, row), out in zip(chunk, y[:, width:], strict=True):
             text = tok.decode(out, skip_special_tokens=True).strip()
             result = score(row, text, known)
-            for k, v in result.items():
-                sums[k].append(v)
             outputs.append({"task": row["task"], "question": row["messages"][1]["content"][-300:],
                             "output": text, "scores": result})  # fmt: skip
-        print(f"{min(i + bs, len(items))}/{len(items)} {time.time() - started:.0f}s", flush=True)
-    report = {
-        "model": cfg["base_model"] + (" + adapter" if args.adapter else ""),
-        "metrics": {k: round(sum(v) / len(v), 4) for k, v in sorted(sums.items())},
-        "n": {k: len(v) for k, v in sorted(sums.items())},
-        "outputs": outputs,
-    }
+        print(f"{done}/{len(batches)} batches {time.time() - started:.0f}s", flush=True)
+    name = cfg["base_model"] + (" + adapter" if args.adapter else "")
+    report = summarise(name, [[shard], shards], outputs)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps(report["metrics"], indent=1))
 
@@ -185,8 +208,14 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--adapter")
     ap.add_argument("--per-task", type=int)
+    ap.add_argument("--shard", default="0/1", metavar="I/N")
+    ap.add_argument("--merge", nargs="+", type=Path, metavar="REPORT")
     ap.add_argument("--compare", nargs=2, type=Path, metavar=("BASE", "TUNED"))
     args = ap.parse_args()
+    if args.merge:
+        report = merge([json.loads(p.read_text("utf-8")) for p in args.merge])
+        args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
+        return
     if not args.compare:
         return run(args)
     base, tuned = (json.loads(p.read_text("utf-8")) for p in args.compare)
