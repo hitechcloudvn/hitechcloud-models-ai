@@ -17,6 +17,7 @@ train:
   epochs: 1
   lr: 1.0e-4
   max_length: 1024
+  gradient_checkpointing: true  # long rows need up to 3x the memory without it
   grad_accum: 8
   micro_batch_tokens: 640
   lora_r: 16
