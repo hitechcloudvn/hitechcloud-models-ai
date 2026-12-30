@@ -16,7 +16,7 @@ from pathlib import Path
 import torch
 from peft import LoraConfig, PeftModel, get_peft_model
 
-from pipeline.modeling import load_config, load_model, load_tokenizer, prompt_ids, read_jsonl
+from pipeline.modeling import load_config, load_model, load_tokenizer, native_bf16, prompt_ids, read_jsonl
 
 
 def encode(tok, row, max_len):
@@ -100,6 +100,7 @@ def main():
     opt = torch.optim.AdamW(params, lr=hp["lr"], weight_decay=0.0)
     model.train()
 
+    bf16 = model.dtype == torch.bfloat16 and native_bf16()
     accum = hp["grad_accum"]
     total = math.ceil(len(rows) / accum) * hp["epochs"]
     step, tokens, log, started = 0, 0, [], time.time()
@@ -118,7 +119,7 @@ def main():
             loss_sum = 0.0
             answer_tokens = sum(len(ids) - start for ids, start in batch)
             for chunk in micro_batches(batch, hp["micro_batch_tokens"]):
-                with torch.autocast(model.device.type, dtype=torch.bfloat16, enabled=model.dtype == torch.bfloat16):
+                with torch.autocast(model.device.type, dtype=torch.bfloat16, enabled=bf16):
                     loss = answer_loss(model, chunk) / answer_tokens
                 loss.backward()
                 loss_sum += loss.item()

@@ -106,3 +106,21 @@ def test_plan_skips_released_and_gpu_models():
     }
     gpu = plan(set(), "hitechcloud-large-32b", "1.0.0")
     assert json.loads(gpu[0]["runner"]) == ["self-hosted", "gpu"]
+
+
+def test_compute_in_fp32_matches_a_full_fp32_model():
+    import copy
+
+    import torch
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    from pipeline.modeling import compute_in_fp32
+
+    size = {"hidden_size": 32, "intermediate_size": 64, "num_hidden_layers": 2, "num_attention_heads": 4}
+    half = LlamaForCausalLM(LlamaConfig(vocab_size=50, **size)).to(torch.bfloat16)
+    full = copy.deepcopy(half).float()
+    x = torch.arange(10)[None]
+    out = compute_in_fp32(half)(x).logits
+    assert out.dtype == torch.float32
+    assert torch.allclose(out, full(x).logits, atol=1e-5)
+    assert half.model.layers[0].mlp.up_proj.weight.dtype == torch.bfloat16
