@@ -11,6 +11,8 @@ Bản chính thức bị chặn nếu kém mô hình gốc ở các chỉ số c
 
 Để phát hành phiên bản mới, đổi `VERSION` trên nhánh `main`. Mô hình 27B–32B cần máy có nhãn `self-hosted, gpu`, từ 48 GB VRAM, và phải chạy tay theo tên cấu hình.
 
+Nếu chỉ bước đóng gói lỗi, chạy lại *Train and release* với `model` và `run_id` của lần đã huấn luyện để phát hành mà không phải huấn luyện lại. Nếu model chưa đạt cổng chất lượng vì học chưa đủ, dùng `resume_run_id` để học tiếp từ lần đó.
+
 ## Dữ liệu
 
 | Nguồn | Dùng cho |

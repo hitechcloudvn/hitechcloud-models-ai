@@ -14,9 +14,9 @@ import time
 from pathlib import Path
 
 import torch
-from peft import LoraConfig, get_peft_model
+from peft import LoraConfig, PeftModel, get_peft_model
 
-from pipeline.modeling import load_config, load_model, load_tokenizer, prompt_ids, read_jsonl
+from pipeline.modeling import load_config, load_model, load_tokenizer, native_bf16, prompt_ids, read_jsonl
 
 
 def encode(tok, row, max_len):
@@ -65,12 +65,14 @@ def main():
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--minutes", type=float, help="override the config's time budget")
+    ap.add_argument("--resume", type=Path, help="adapter from an earlier run to keep training")
     args = ap.parse_args()
     cfg = load_config(args.config)
     hp = cfg["train"]
     budget = (args.minutes or hp["minutes"]) * 60
     torch.manual_seed(hp["seed"])
-    rng = random.Random(hp["seed"])
+    before = json.loads((args.resume / "train_summary.json").read_text("utf-8")) if args.resume else {}
+    rng = random.Random(hp["seed"] + before.get("steps", 0))  # a resumed run sees the rows in a new order
 
     tok = load_tokenizer(cfg)
     encoded = [encode(tok, r, hp["max_length"]) for r in read_jsonl(args.data / "train.jsonl")]
@@ -78,16 +80,17 @@ def main():
     print(f"rows={len(rows)} too_long={len(encoded) - len(rows)} tokens={sum(len(r[0]) for r in rows)}", flush=True)
 
     model = load_model(cfg)
-    model = get_peft_model(
-        model,
-        LoraConfig(
+    if args.resume:
+        model = PeftModel.from_pretrained(model, args.resume, is_trainable=True)
+    else:
+        lora = LoraConfig(
             r=hp["lora_r"],
             lora_alpha=hp["lora_alpha"],
             lora_dropout=hp["lora_dropout"],
             target_modules=hp["target_modules"],
             task_type="CAUSAL_LM",
-        ),
-    )
+        )
+        model = get_peft_model(model, lora)
     if hp.get("gradient_checkpointing"):
         model.enable_input_require_grads()
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -97,6 +100,7 @@ def main():
     opt = torch.optim.AdamW(params, lr=hp["lr"], weight_decay=0.0)
     model.train()
 
+    bf16 = model.dtype == torch.bfloat16 and native_bf16()
     accum = hp["grad_accum"]
     total = math.ceil(len(rows) / accum) * hp["epochs"]
     step, tokens, log, started = 0, 0, [], time.time()
@@ -104,8 +108,9 @@ def main():
     while not done and step < total:
         rng.shuffle(rows)
         for i in range(0, len(rows), accum):
-            used = (time.time() - started) / budget
-            if used >= 1:
+            elapsed = time.time() - started
+            used = elapsed / budget
+            if step and elapsed + elapsed / step > budget:  # the next step would not fit
                 done = True
                 break
             for g in opt.param_groups:
@@ -114,7 +119,7 @@ def main():
             loss_sum = 0.0
             answer_tokens = sum(len(ids) - start for ids, start in batch)
             for chunk in micro_batches(batch, hp["micro_batch_tokens"]):
-                with torch.autocast(model.device.type, dtype=torch.bfloat16, enabled=model.dtype == torch.bfloat16):
+                with torch.autocast(model.device.type, dtype=torch.bfloat16, enabled=bf16):
                     loss = answer_loss(model, chunk) / answer_tokens
                 loss.backward()
                 loss_sum += loss.item()
@@ -133,12 +138,12 @@ def main():
     model.save_pretrained(args.out)
     tok.save_pretrained(args.out)
     summary = {
-        "steps": step,
+        "steps": step + before.get("steps", 0),
         "planned_steps": total,
-        "epochs": round(step * accum / len(rows), 2),
+        "epochs": round(step * accum / len(rows) + before.get("epochs", 0), 2),
         "examples": len(rows),
-        "tokens": tokens,
-        "minutes": round((time.time() - started) / 60, 1),
+        "tokens": tokens + before.get("tokens", 0),
+        "minutes": round((time.time() - started) / 60 + before.get("minutes", 0), 1),
         "dtype": str(model.dtype).removeprefix("torch."),
         "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
         "loss_first": round(sum(log[:20]) / len(log[:20]), 4),
