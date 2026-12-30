@@ -6,12 +6,14 @@ on:
       runner: { type: string, required: true }
       version: { type: string, required: true }
       resume_run_id: { type: string, default: "" }
+      bench_run_id: { type: string, default: "" }
 permissions:
   contents: read
 env:
   CONFIG: configs/${{ inputs.model }}.yaml
 jobs:
   train:
+    if: ${{ !inputs.bench_run_id }}
     runs-on: ${{ fromJSON(inputs.runner) }}
     timeout-minutes: 358
     permissions:
@@ -41,6 +43,10 @@ jobs:
             build/data
   benchmark:
     needs: train
+    if: ${{ !cancelled() && (needs.train.result == 'success' || inputs.bench_run_id) }}
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +62,8 @@ jobs:
         with:
           name: ${{ inputs.model }}-train
           path: build
+          run-id: ${{ inputs.bench_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - env:
           ADAPTER: ${{ matrix.which == 'tuned' && '--adapter build/adapter' || '' }}
           OUT: build/${{ matrix.which }}.json
@@ -66,6 +74,7 @@ jobs:
           path: build/${{ matrix.which }}.json
   package:
     needs: benchmark
+    if: ${{ !cancelled() && needs.benchmark.result == 'success' }}
     permissions:
       contents: write
       actions: read
@@ -75,3 +84,4 @@ jobs:
       runner: ${{ inputs.runner }}
       version: ${{ inputs.version }}
       run_id: ${{ github.run_id }}
+      train_run_id: ${{ inputs.bench_run_id || github.run_id }}
