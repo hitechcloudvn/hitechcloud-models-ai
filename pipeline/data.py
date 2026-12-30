@@ -1,6 +1,6 @@
-"""Build the SFT and benchmark sets from published HiTechCloud content.
+"""Build the SFT and benchmark sets from published HiTechCloud content and the open corpus in data/gov.
 
-Usage: python -m pipeline.data --out build/data [--refresh]
+Usage: python -m pipeline.data --out build/data [--more-rows N --seed S] [--refresh]
 """
 
 import argparse
@@ -12,10 +12,13 @@ import re
 import urllib.request
 from pathlib import Path
 
+from pipeline.evaluate import AMOUNT
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data/raw/llms-full.txt.gz"
 SOURCE = ROOT / "data/raw/SOURCE.json"
 CURATED = ROOT / "data/curated"
+GOV = ROOT / "data/gov"
 HOME = "https://hitechcloud.vn"
 
 SYSTEM = (
@@ -194,7 +197,155 @@ IDENTITY = [
 ]
 
 
-def build(text, seed=20261229):
+ABSTAIN_GOV = (
+    "Tài liệu được cung cấp không có thông tin để trả lời câu hỏi này. "
+    "Bạn nên tra cứu văn bản chính thức hoặc hỏi cơ quan có thẩm quyền."
+)
+GOV_TRAIN = [
+    "{t} được quy định như thế nào?",
+    "Theo {d}, nội dung về “{t}” là gì?",
+    "Cho tôi biết quy định về: {t}.",
+]
+GOV_EVAL = "Mình cần tìm hiểu “{t}”, văn bản quy định ra sao?"
+# How people ask about one part of an administrative procedure: training wordings, then the benchmark one.
+PROCEDURE_ASK = {
+    "Thành phần hồ sơ": (
+        ["Hồ sơ {t} gồm những gì?", "Làm thủ tục “{t}” cần giấy tờ gì?"],
+        "Mình cần chuẩn bị gì để làm “{t}”?",
+    ),
+    "Trình tự thực hiện": (
+        ["Các bước thực hiện {t}?", "Thủ tục “{t}” làm thế nào?"],
+        "Quy trình “{t}” diễn ra ra sao?",
+    ),
+    "Cách thức thực hiện": (
+        ["Nộp hồ sơ {t} bằng cách nào, mất bao lâu?", "Thời hạn giải quyết “{t}”?"],
+        "“{t}” nộp ở đâu và bao lâu thì xong?",
+    ),
+    "Điều kiện thực hiện": (
+        ["Điều kiện để {t}?", "Thủ tục “{t}” yêu cầu điều kiện gì?"],
+        "Khi nào thì mình đủ điều kiện làm “{t}”?",
+    ),
+    "Kết quả thực hiện": (
+        ["Kết quả của thủ tục {t} là gì?", "Làm xong “{t}” nhận được gì?"],
+        "Hoàn tất “{t}” thì được cấp giấy tờ gì?",
+    ),
+    "Cơ quan thực hiện": (
+        ["Cơ quan nào giải quyết {t}?", "Ai xử lý thủ tục “{t}”?"],
+        "Muốn làm “{t}” thì đến cơ quan nào?",
+    ),
+    "Đối tượng thực hiện": (["Ai được làm thủ tục {t}?", "Đối tượng của thủ tục “{t}”?"], "“{t}” dành cho những ai?"),
+    "Căn cứ pháp lý": (
+        ["Căn cứ pháp lý của thủ tục {t}?", "Thủ tục “{t}” dựa trên văn bản nào?"],
+        "Văn bản nào quy định thủ tục “{t}”?",
+    ),
+}
+GEO_TRAIN = ["{o} ({w}, {p}) nay thuộc đơn vị hành chính nào?", "Sau sắp xếp năm 2025, {o}, {w}, {p} đổi thành gì?"]
+GEO_EVAL = "Địa chỉ cũ của mình ở {o}, {w}, {p}. Địa chỉ mới là xã, phường nào?"
+
+
+def load_gov():
+    blob = gzip.decompress((GOV / "corpus.jsonl.gz").read_bytes())
+    if hashlib.sha256(blob).hexdigest() != json.loads((GOV / "MANIFEST.json").read_text("utf-8"))["sha256"]:
+        raise SystemExit("data/gov does not match MANIFEST.json")
+    return [json.loads(line) for line in blob.decode("utf-8").splitlines()]
+
+
+def more_rows(count, seed):
+    """A random slice of the full dataset, so every round of training sees new documents."""
+    info = json.loads((GOV / "FULL.json").read_text("utf-8"))
+    with urllib.request.urlopen(info["url"], timeout=300) as r:
+        blob = gzip.decompress(r.read())
+    if hashlib.sha256(blob).hexdigest() != info["sha256_uncompressed"]:
+        raise SystemExit("the full dataset does not match FULL.json")
+    rows = [json.loads(line) for line in blob.decode("utf-8").split("\n") if line]
+    short = [r for r in rows if sum(len(m["content"]) for m in r["messages"]) <= 2800]  # fits in max_length
+    return random.Random(seed).sample(short, min(count, len(short)))
+
+
+def cite(a):
+    return f"{a['doc']}, {a['part']}" if "part" in a else f"{a['doc']}, Điều {a['article']}"
+
+
+def held_place(r):
+    """One old commune in eight is kept for the benchmark, whichever corpus it is read from."""
+    key = f"{r['old']}|{r['district']}|{r['province']}"
+    return hashlib.sha256(key.encode()).digest()[0] % 8 == 0
+
+
+def article_text(a, width=None):
+    body = a["text"] if width is None or len(a["text"]) <= width else a["text"][:width].rsplit(" ", 1)[0] + " …"
+    return f"[{cite(a)}. {a['title']}]\n{body}"
+
+
+def geo_line(r):
+    new = "; ".join(f"{n} – {p} ({scope})" for n, p, scope in r["new"])
+    return f"{r['old']} – {r['district']} – {r['province']} → {new}"
+
+
+def geo_answer(r):
+    where = "; ".join(f"{n}, {p}" + ("" if scope == "toàn bộ" else f" ({scope})") for n, p, scope in r["new"])
+    return f"{r['old']} ({r['district']}, {r['province']}) nay thuộc: {where}."
+
+
+def held_out(corpus, seed=20261230):
+    """Documents kept for the benchmark; no training set may contain them."""
+    docs = sorted({a["doc"] for a in corpus if "text" in a})
+    return set(random.Random(seed).sample(docs, len(docs) // 8))
+
+
+def build_gov(corpus, held, seed=20261230):
+    """Questions about official documents. Every answer is the text of the article itself, never generated."""
+    rng = random.Random(seed)
+    texts = [r for r in corpus if "text" in r]
+    train, bench = [], []
+
+    def ask(user_docs, question, answer, source, **meta):
+        rng.shuffle(user_docs)
+        text = f"{answer}\n\nNguồn: {source}" if source else answer
+        user = "TÀI LIỆU:\n" + "\n\n".join(user_docs) + f"\n\nCÂU HỎI: {question}"
+        return chat(SYSTEM_RAG, user, text, ref=answer, cite=source, **meta)
+
+    pools = {flag: [a for a in texts if (a["doc"] in held) == flag] for flag in (True, False)}
+
+    def others(a, k):
+        """Articles from other documents on other subjects."""
+        found = []
+        while len(found) < k:
+            o = rng.choice(pools[a["doc"] in held])
+            if o["doc"] != a["doc"] and o["title"].lower() != a["title"].lower() and o not in found:
+                found.append(o)
+        return found
+
+    for a in texts:
+        unseen = a["doc"] in held
+        asked, asked_eval = PROCEDURE_ASK[a["part"]] if "part" in a else (GOV_TRAIN, GOV_EVAL)
+        question = (asked_eval if unseen else rng.choice(asked)).format(t=a["title"], d=a["doc"])
+        out = bench if unseen else train
+        source = cite(a)
+        noise = article_text(others(a, 1)[0], 300)
+        if not unseen or len(a["text"]) <= 420:  # benchmark answers must fit in max_new_tokens
+            out.append(ask([article_text(a), noise], question, a["text"], source, task="gov", set=a["set"]))
+        if unseen or rng.random() < 0.4:
+            wrong = [article_text(o, 400) for o in others(a, 2)]
+            out.append(ask(wrong, question, ABSTAIN_GOV, "", task="gov_abstain", set=a["set"]))
+
+    places = [r for r in corpus if r["set"] == "GOV-GEO"]
+    for r in places:
+        unseen = held_place(r)
+        table = [geo_line(o) for o in [o for o in rng.sample(places, 5) if o is not r][:4]] + [geo_line(r)]
+        rng.shuffle(table)
+        head = "[Bảng đối chiếu đơn vị hành chính cấp xã từ 01/07/2025]\n"
+        question = (GEO_EVAL if unseen else rng.choice(GEO_TRAIN)).format(o=r["old"], w=r["district"], p=r["province"])
+        row = ask([head + "\n".join(table)], question, geo_answer(r), "Bảng đối chiếu đơn vị hành chính cấp xã",
+                  task="gov_geo", set="GOV-GEO")  # fmt: skip
+        (bench if unseen else train).append(row)
+    for r in corpus:
+        if r["set"] == "GENERAL" and not PRICE.search(r["a"]) and not AMOUNT.search(r["a"]):
+            train.append(chat("Bạn là trợ lý AI hữu ích.", r["q"], r["a"], task="general_sft"))
+    return train, bench
+
+
+def build(text, corpus=(), seed=20261229):
     rng = random.Random(seed)
     pages = load_pages(text)
     drop_boilerplate(pages)
@@ -255,6 +406,11 @@ def build(text, seed=20261229):
     for item in json.loads((CURATED / "general_eval.json").read_text("utf-8")):
         bench.append(chat("You are a helpful assistant.", item["q"], "", task="general", re=item["re"]))
 
+    if corpus:
+        more_train, more_bench = build_gov(corpus, held_out(corpus))
+        train += more_train
+        bench += more_bench
+
     # No benchmark prompt may appear verbatim in training.
     seen = {r["messages"][1]["content"] for r in train}
     bench = [r for r in bench if r["messages"][1]["content"] not in seen]
@@ -267,7 +423,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--refresh", action="store_true", help="re-download the source first")
+    ap.add_argument("--more-rows", type=int, default=0, help="rows to add from the full dataset")
+    ap.add_argument("--config", type=Path, help="take --more-rows from this config")
+    ap.add_argument("--seed", type=int, default=0, help="which slice of the full dataset")
     args = ap.parse_args()
+    if args.config:
+        import yaml
+
+        args.more_rows = yaml.safe_load(args.config.read_text("utf-8"))["train"].get("dataset_rows", 0)
     source = json.loads(SOURCE.read_text("utf-8"))
     if args.refresh:
         with urllib.request.urlopen(source["url"], timeout=60) as r:
@@ -281,13 +444,17 @@ def main():
     blob = gzip.decompress(RAW.read_bytes())
     if hashlib.sha256(blob).hexdigest() != source["sha256"]:
         raise SystemExit("data/raw does not match SOURCE.json")
-    train, bench = build(blob.decode("utf-8"))
+    train, bench = build(blob.decode("utf-8"), load_gov())
+    if args.more_rows:
+        seen = {r["messages"][1]["content"] for r in train + bench}
+        train += [r for r in more_rows(args.more_rows, args.seed) if r["messages"][1]["content"] not in seen]
     args.out.mkdir(parents=True, exist_ok=True)
     # {"messages": [...]} JSONL is read as-is by TRL and by NVIDIA NeMo chat datasets.
     for name, rows in (("train", train), ("bench", bench)):
         with open(args.out / f"{name}.jsonl", "w", encoding="utf-8") as f:
             f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
-    stats = {"source": source}
+    manifest = json.loads((GOV / "MANIFEST.json").read_text("utf-8"))
+    stats = {"source": source, "gov": manifest, "full_dataset": {"rows": args.more_rows, "seed": args.seed}}
     for name, rows in (("train", train), ("bench", bench)):
         tasks = [r["task"] for r in rows]
         stats[name] = {"total": len(rows), **{t: tasks.count(t) for t in sorted(set(tasks))}}

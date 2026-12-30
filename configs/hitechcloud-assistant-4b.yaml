@@ -10,6 +10,9 @@ runner: ubuntu-latest
 dtype: bfloat16
 train:
   seed: 42
+  dataset_rows: 1000  # drawn from the full dataset, a new slice each round
+  rounds: 3  # jobs of `minutes` each that continue one another
+  resume_run_id: "52659153226"  # keeps training the v1.0.0 adapter
   minutes: 290
   epochs: 3
   lr: 1.0e-4
@@ -22,6 +25,6 @@ train:
   lora_dropout: 0.0
   target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
 eval:
-  per_task: 40
+  per_task: 24
   batch_size: 4
-  max_new_tokens: 160
+  max_new_tokens: 224

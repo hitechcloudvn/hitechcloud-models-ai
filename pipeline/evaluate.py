@@ -32,6 +32,10 @@ HIGHER_IS_BETTER = {
     "recall_invented_url": False,
     "price_no_invented_amount": True,
     "general_accuracy": True,
+    "gov_f1": True,
+    "gov_citation": True,
+    "gov_abstain_correct": True,
+    "gov_geo_f1": True,
 }
 
 
@@ -67,6 +71,12 @@ def score(row, output, known_urls):
             "recall_url": float(row["url"].rstrip("/") in found),
             "recall_invented_url": float(bool(found - known_urls)),
         }
+    if task == "gov":
+        return {"gov_f1": f1(answer, row["ref"]), "gov_citation": float(row["cite"].lower() in output.lower())}
+    if task == "gov_abstain":
+        return {"gov_abstain_correct": float(bool(NO_INFO.search(output)))}
+    if task == "gov_geo":
+        return {"gov_geo_f1": f1(answer, row["ref"])}
     if task == "price":
         return {"price_no_invented_amount": float(not AMOUNT.search(output))}
     return {"general_accuracy": float(bool(re.search(row["re"], output)))}
@@ -147,8 +157,8 @@ def gate(base, tuned):
     """Reasons not to release; empty when the tuned model may ship."""
     b, t = base["metrics"], tuned["metrics"]
     problems = []
-    for k in ("grounded_f1", "abstain_correct", "recall_f1"):
-        if t[k] < b[k]:
+    for k in ("grounded_f1", "abstain_correct", "recall_f1", "gov_f1", "gov_abstain_correct"):
+        if k in b and t[k] < b[k]:
             problems.append(f"{k} is worse than the base model ({t[k]:.3f} < {b[k]:.3f})")
     if t["general_accuracy"] < b["general_accuracy"] - 0.15:
         problems.append(f"general_accuracy fell from {b['general_accuracy']:.3f} to {t['general_accuracy']:.3f}")

@@ -1,0 +1,27 @@
+name: HiTechCloud-Large-14B
+base_model: Qwen/Qwen3-14B
+revision: 40c069824f4251a91eefaf281ebe4c544efd3e18
+license: apache-2.0
+notice: >-
+  Qwen3-14B by Alibaba Cloud, licensed under the Apache License 2.0.
+uncensored_base: false
+experimental: true
+runner: [self-hosted, gpu]
+load_in_4bit: true
+train:
+  seed: 42
+  dataset_rows: 30000  # drawn from the full dataset, a new slice each round
+  minutes: 300
+  epochs: 3
+  lr: 1.0e-4
+  max_length: 1024
+  grad_accum: 8
+  micro_batch_tokens: 640
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+eval:
+  per_task: 40
+  batch_size: 16
+  max_new_tokens: 224

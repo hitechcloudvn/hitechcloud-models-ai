@@ -13,6 +13,7 @@ from pathlib import Path
 
 from pipeline.data import ROOT
 from pipeline.evaluate import table
+from pipeline.sources import SOURCES
 
 LICENSE_FILES = {
     "apache-2.0": {"APACHE-2.0.txt": "LICENSE"},
@@ -24,7 +25,10 @@ def notice(cfg):
     return (
         f"{cfg['name']}\nCopyright 2026 HiTechCloud\n\n{cfg['notice']}\n\n"
         f"HiTechCloud modified the original model {cfg['base_model']} (revision {cfg['revision']}) "
-        "by LoRA fine-tuning on published HiTechCloud content.\n"
+        "by LoRA fine-tuning on published HiTechCloud content and on the openly licensed data below.\n\n"
+        + "".join(
+            f"- {s['name']} ({s['license']}): {s['origin']}. Selected and reformatted.\n" for s in SOURCES.values()
+        )
     )
 
 
@@ -46,7 +50,8 @@ def card(cfg, version, summary, stats, base, tuned):
         out.append("**Built with Llama**")
     out.append(
         f"{name} v{version} là bản tinh chỉnh của [{cfg['base_model']}](https://huggingface.co/{cfg['base_model']}) "
-        "do HiTechCloud thực hiện, dùng để hỏi đáp tiếng Việt về dịch vụ và tài liệu HiTechCloud đã công bố."
+        "do HiTechCloud thực hiện, dùng để hỏi đáp tiếng Việt về dịch vụ, tài liệu HiTechCloud đã công bố "
+        "và văn bản pháp luật, hành chính được cung cấp trong câu hỏi."
     )
     if cfg["experimental"]:
         out.append("> **Bản thử nghiệm.** Không dùng cho hệ thống phục vụ khách hàng.")
@@ -69,12 +74,25 @@ def card(cfg, version, summary, stats, base, tuned):
         f"- {summary['steps']}/{summary['planned_steps']} bước ({summary['epochs']} epoch), "
         f"{summary['tokens']:,} token, {summary['minutes']} phút, {summary['dtype']} trên {summary['device']}\n"
         f"- Loss trung bình 20 bước đầu/cuối: {summary['loss_first']} / {summary['loss_last']}\n"
-        f"- {stats['train']['total']} mẫu sinh tự động từ `{stats['source']['url']}` "
-        f"(lấy ngày {stats['source']['retrieved']}, sha256 `{stats['source']['sha256'][:16]}…`) và danh mục văn bản công khai.",
+        f"- {stats['train']['total']} mẫu huấn luyện, gồm mẫu sinh tự động từ `{stats['source']['url']}` "
+        f"(lấy ngày {stats['source']['retrieved']}, sha256 `{stats['source']['sha256'][:16]}…`) và danh mục văn bản công khai.\n"
+        f"- Bộ dữ liệu mở `data/gov` v{stats['gov']['version']} (sha256 `{stats['gov']['sha256'][:16]}…`): "
+        + ", ".join(f"{k} {v}" for k, v in stats["gov"]["counts"].items())
+        + "\n"
+        + "\n".join(
+            f"  - [{s['name']}]({s.get('url', 'https://huggingface.co/datasets/' + s['name'])}) ({s['license']}): {s['origin']}"
+            for s in stats["gov"]["sources"].values()
+        )
+        + (
+            f"\n- Mỗi vòng huấn luyện thêm {stats['full_dataset']['rows']} mẫu mới lấy từ bộ dữ liệu đầy đủ"
+            if stats["full_dataset"]["rows"]
+            else ""
+        ),
         "## Evaluation",
         "Cùng câu hỏi, cùng mẫu lệnh, giải mã tham lam. ↑ càng cao càng tốt, ↓ càng thấp càng tốt.",
         table(base, tuned),
         "`grounded`/`abstain`: trang không có trong tập huấn luyện. `recall`: trang đã học, cách hỏi mới. "
+        "`gov_*`: trích văn bản pháp luật và bảng địa giới không có trong tập huấn luyện. "
         "`general`: 24 câu kiến thức chung, chỉ để phát hiện suy giảm. Đáp án tham chiếu cùng cách viết với dữ liệu "
         "huấn luyện nên điểm F1 có lợi cho bản tinh chỉnh; các chỉ số này không so được với MMLU hay VMLU.",
         "## Usage",
@@ -102,13 +120,14 @@ def card(cfg, version, summary, stats, base, tuned):
         "## Limitations",
         "- Có thể trả lời sai hoặc tạo đường dẫn không tồn tại; kiểm tra `recall_invented_url` ở bảng trên.\n"
         "- Không biết giá, tồn kho, trạng thái dịch vụ hay tài khoản khách hàng.\n"
+        "- Không dùng để tra cứu luật khi không kèm văn bản: mô hình không nhớ chính xác điều luật và văn bản có thể đã hết hiệu lực.\n"
         "- Kiến thức dừng ở ngày lấy dữ liệu. Không dùng cho tư vấn pháp lý, y tế hoặc tài chính.",
         "## Ethical Considerations",
         "| Mục | Nội dung |\n|---|---|\n"
         "| Bias | Dữ liệu là nội dung giới thiệu của chính HiTechCloud nên thiên về dịch vụ của HiTechCloud; chưa đo thiên lệch nhân khẩu học. |\n"
         "| Explainability | Mô hình được dạy ghi nguồn khi có tài liệu; nguồn vẫn cần được kiểm tra. |\n"
         f"| Safety & Security | Chưa kiểm thử tấn công (red-team).{' Mô hình gốc không từ chối yêu cầu có hại.' if cfg['uncensored_base'] else ''} |\n"
-        "| Privacy | Chỉ dùng nội dung công khai; email và số điện thoại được che; không có dữ liệu khách hàng, ticket hay hội thoại. |",
+        "| Privacy | Chỉ dùng nội dung công khai; email và số điện thoại được che hoặc loại bỏ; tên người ký văn bản không được đưa vào; không có dữ liệu khách hàng, ticket hay hội thoại. |",
         "Bố cục tham khảo Model Card++ của NVIDIA. NVIDIA không chứng nhận hay bảo trợ mô hình này.",
     ]
     return "\n\n".join(out) + "\n"

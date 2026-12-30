@@ -4,4 +4,12 @@ Copyright 2026 HiTechCloud
 Code in this repository: Apache License 2.0 (LICENSE).
 Content under data/raw and data/curated/legal_titles.json: © HiTechCloud, all rights reserved. It is kept
 here so that builds are reproducible and is not covered by the Apache License.
+Content under data/gov is selected and reformatted from openly licensed datasets; data/gov/MANIFEST.json
+lists each source, revision, licence and checksum:
+- th1nhng0/vietnamese-legal-documents, CC BY 4.0 (texts published on vbpl.vn)
+- tmquan/phapdien-moj-gov-vn, CC BY 4.0 (phapdien.moj.gov.vn, Ministry of Justice)
+- tmquan/dichvucong-gov-vn, CC BY 4.0 (dichvucong.gov.vn, National Public Service Portal)
+- https://dichvucong.gdt.gov.vn, public procedure pages of the tax authority, reuse with attribution
+- chuongkt/vietnam-administrative-units, CC BY 4.0 (diachiviet.com)
+- CohereLabs/aya_dataset, Apache License 2.0
 Each released model carries its own LICENSE and NOTICE naming the original model it derives from.

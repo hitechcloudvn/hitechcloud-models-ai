@@ -5,6 +5,7 @@ on:
       model: { type: string, required: true }
       runner: { type: string, required: true }
       version: { type: string, required: true }
+      rounds: { type: number, default: 1 }
       resume_run_id: { type: string, default: "" }
       bench_run_id: { type: string, default: "" }
 permissions:
@@ -14,36 +15,42 @@ env:
 jobs:
   train:
     if: ${{ !inputs.bench_run_id }}
-    runs-on: ${{ fromJSON(inputs.runner) }}
-    timeout-minutes: 358
     permissions:
       contents: read
       actions: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-        with:
-          config: ${{ env.CONFIG }}
-      - run: python -m pipeline.data --out build/data
-      - if: inputs.resume_run_id
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.model }}-train
-          path: build/previous
-          run-id: ${{ inputs.resume_run_id }}
-          github-token: ${{ github.token }}
-      - env:
-          RESUME: ${{ inputs.resume_run_id && '--resume build/previous/adapter' || '' }}
-        run: python -m pipeline.train --config "$CONFIG" --data build/data --out build/adapter $RESUME
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.model }}-train
-          path: |
-            build/adapter
-            build/data
-  benchmark:
+    uses: ./.github/workflows/train.yml
+    with:
+      model: ${{ inputs.model }}
+      runner: ${{ inputs.runner }}
+      resume_run_id: ${{ inputs.resume_run_id }}
+  # One job lasts six hours at most, so longer training is split into rounds that continue each other.
+  train-2:
     needs: train
-    if: ${{ !cancelled() && (needs.train.result == 'success' || inputs.bench_run_id) }}
+    if: ${{ inputs.rounds >= 2 }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/train.yml
+    with:
+      model: ${{ inputs.model }}
+      runner: ${{ inputs.runner }}
+      resume_run_id: ${{ github.run_id }}
+      round: 2
+  train-3:
+    needs: train-2
+    if: ${{ inputs.rounds >= 3 }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/train.yml
+    with:
+      model: ${{ inputs.model }}
+      runner: ${{ inputs.runner }}
+      resume_run_id: ${{ github.run_id }}
+      round: 3
+  benchmark:
+    needs: [train, train-2, train-3]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.train.result == 'success' || inputs.bench_run_id) }}
     permissions:
       contents: read
       actions: read
