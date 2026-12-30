@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from pipeline import data, evaluate, export
+from pipeline import data, evaluate, export, sources
 from pipeline.plan import plan
 
 CONFIGS = sorted(Path("configs").glob("*.yaml"))
@@ -14,11 +14,11 @@ CONFIGS = sorted(Path("configs").glob("*.yaml"))
 
 @pytest.fixture(scope="module")
 def sets():
-    return data.build(gzip.decompress(data.RAW.read_bytes()).decode("utf-8"))
+    return data.build(gzip.decompress(data.RAW.read_bytes()).decode("utf-8"), data.load_gov())
 
 
 def test_build_is_deterministic(sets):
-    again = data.build(gzip.decompress(data.RAW.read_bytes()).decode("utf-8"))
+    again = data.build(gzip.decompress(data.RAW.read_bytes()).decode("utf-8"), data.load_gov())
     assert again == sets
 
 
@@ -32,6 +32,32 @@ def test_no_benchmark_prompt_or_heldout_page_in_training(sets):
             assert not re.search(re.escape(r["url"]) + r"(?![\w/-])", text), r["url"]
 
 
+def test_gov_answers_are_quoted_and_documents_held_out(sets):
+    train, bench = sets
+    corpus = data.load_gov()
+    texts = {r["text"] for r in corpus if "text" in r}
+    assert all(
+        r["ref"] in texts and r["ref"] in r["messages"][1]["content"] for r in train + bench if r["task"] == "gov"
+    )
+    document = lambda r: r["cite"].rsplit(", ", 1)[0]  # noqa: E731
+    held = {document(r) for r in bench if r["task"] == "gov"}
+    assert held and not held & {document(r) for r in train if r["task"] == "gov"}
+
+
+def test_articles_are_split_and_cleaned():
+    markup = "<p>Chương I</p><p>Điều 1. Phạm vi</p><p>1. Nội&nbsp;dung.</p><p>Điều 2. Đối tượng</p><p>Mọi người.</p>"
+    found = list(sources.articles(sources.plain_text(markup)))
+    assert found == [("1", "Phạm vi", "1. Nội dung."), ("2", "Đối tượng", "Mọi người.")]
+
+
+def test_procedure_parts():
+    assert sources.methods_text("ONLINE — 5 WORKING_DAY — từ khi nhận hồ sơ\nDIRECT — 2 DAY") == (
+        "- Trực tuyến: 5 ngày làm việc — từ khi nhận hồ sơ\n- Trực tiếp: 2 ngày"
+    )
+    assert {part for part, _ in sources.PARTS.values()} == set(data.PROCEDURE_ASK)
+    assert any(r["cite"].startswith("Thủ tục") for r in data.build_gov(data.load_gov(), set())[0] if r["task"] == "gov")
+
+
 def test_no_personal_data(sets):
     for rows in sets:
         for r in rows:
@@ -42,7 +68,7 @@ def test_no_personal_data(sets):
 
 def test_closed_book_answers_have_no_prices(sets):
     for r in sets[0]:
-        if r["task"] not in ("grounded", "abstain"):
+        if r["task"] not in ("grounded", "abstain") and not r["task"].startswith("gov"):
             assert not evaluate.AMOUNT.search(r["messages"][2]["content"])
 
 
@@ -88,7 +114,13 @@ def test_config_and_card(path):
     run = dict(
         steps=1, planned_steps=1, epochs=1, tokens=1, minutes=1, dtype="x", device="x", loss_first=1, loss_last=1
     )
-    stats = {"train": {"total": 1}, "source": json.loads(data.SOURCE.read_text("utf-8"))}
+    manifest = json.loads((data.GOV / "MANIFEST.json").read_text("utf-8"))
+    stats = {
+        "train": {"total": 1},
+        "source": json.loads(data.SOURCE.read_text("utf-8")),
+        "gov": manifest,
+        "full_dataset": {"rows": 5},
+    }
     cfg["adapter_only"] = bool(cfg.get("load_in_4bit"))
     text = export.card(cfg, "1.0.0", run, stats, report(), report())
     front = yaml.safe_load(text.split("---")[1])

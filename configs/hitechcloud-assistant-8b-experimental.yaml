@@ -10,6 +10,9 @@ runner: ubuntu-latest
 load_in_4bit: true
 train:
   seed: 42
+  dataset_rows: 1000  # drawn from the full dataset, a new slice each round
+  rounds: 3  # jobs of `minutes` each that continue one another
+  resume_run_id: "52599557339"  # keeps training the v1.0.0 adapter
   minutes: 285
   epochs: 1
   lr: 1.0e-4
@@ -24,4 +27,4 @@ train:
 eval:
   per_task: 12
   batch_size: 16  # decoding 4-bit weights costs the same for one row or many
-  max_new_tokens: 96
+  max_new_tokens: 224

@@ -16,6 +16,7 @@ HiTechCloud Models là họ mô hình ngôn ngữ nhỏ gọn do HiTechCloud tin
 - **Trả lời theo tài liệu:** đọc đoạn tài liệu bạn đưa vào, trả lời và ghi nguồn.
 - **Biết nói "không có thông tin":** được dạy từ chối khi tài liệu không chứa câu trả lời.
 - **Không đoán giá:** dẫn người hỏi tới trang giá hiện hành.
+- **Đọc văn bản nhà nước:** từ v1.1, trích đúng số hiệu và Điều trong luật, nghị định, thông tư, thủ tục hành chính bạn đưa vào; đối chiếu địa chỉ cũ với xã, phường mới.
 - **Hiểu danh mục HiTechCloud:** hơn 900 trang về cloud server, GPU, lưu trữ, tên miền, bảo mật và phần mềm doanh nghiệp.
 
 Mỗi bản phát hành kèm bảng điểm so với mô hình gốc trên cùng bộ câu hỏi, để bạn tự đánh giá trước khi dùng.
@@ -45,7 +46,7 @@ Mỗi bản phát hành kèm bảng điểm so với mô hình gốc trên cùng
 
 ### Large: đang chuẩn bị
 
-HiTechCloud-Large 27B và 32B, phát triển từ Qwen3.5, Qwen3.6 và Qwen3, dành cho máy chủ GPU. Chưa có bản tải về.
+HiTechCloud-Large 14B, 27B và 32B, phát triển từ Qwen3, Qwen3.5 và Qwen3.6, dành cho máy chủ GPU. Chưa có bản tải về.
 
 Mô hình đã sẵn sàng sẽ xuất hiện ở trang [Tải mô hình](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases).
 
@@ -96,12 +97,13 @@ Mỗi bản có model card, giấy phép, ghi công, bảng điểm và mã ki�
 
 - Mô hình nhỏ có thể trả lời sai hoặc đưa đường dẫn không tồn tại. Hãy kiểm tra thông tin quan trọng tại [hitechcloud.vn](https://hitechcloud.vn/).
 - Mô hình không biết giá hiện hành, trạng thái dịch vụ hay tài khoản của bạn.
+- Mô hình không nhớ chính xác điều luật. Khi hỏi về pháp luật, hãy đưa văn bản đang có hiệu lực vào câu hỏi.
 - Không dùng để thay tư vấn pháp lý, y tế hoặc tài chính.
 
 ## Dữ liệu và quyền riêng tư
 
-Dữ liệu huấn luyện chỉ gồm nội dung đã công bố trên website HiTechCloud. Không có dữ liệu khách hàng, yêu cầu hỗ trợ, hoá đơn hay hội thoại.
+Dữ liệu huấn luyện gồm nội dung đã công bố trên website HiTechCloud và, từ v1.1, các nguồn mở có giấy phép rõ ràng: văn bản pháp luật, thủ tục hành chính, địa giới hành chính 2025 và hỏi đáp tiếng Việt. Danh sách nguồn, phiên bản và giấy phép nằm trong [MANIFEST.json](data/gov/MANIFEST.json); [bộ dữ liệu đầy đủ](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/gov-dataset-v1.0.0) với hơn 250.000 mẫu có thể tải về. Không có dữ liệu khách hàng, yêu cầu hỗ trợ, hoá đơn hay hội thoại.
 
 ## Giấy phép
 
-Mã nguồn theo Apache-2.0. Các mô hình theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Nội dung website trong `data/` thuộc bản quyền HiTechCloud. Chi tiết trong [NOTICE](NOTICE).
+Mã nguồn theo Apache-2.0. Các mô hình theo Apache-2.0, riêng Llama-HiTechCloud-Open-3B theo Llama 3.2 Community License (**Built with Llama**). Nội dung website trong `data/raw` thuộc bản quyền HiTechCloud; `data/gov` theo giấy phép của từng nguồn. Chi tiết trong [NOTICE](NOTICE).

@@ -13,12 +13,20 @@ import yaml
 def plan(tags, wanted, version, folder=Path("configs")):
     models = []
     for path in sorted(folder.glob("*.yaml")):
-        runner = yaml.safe_load(path.read_text("utf-8"))["runner"]
+        cfg = yaml.safe_load(path.read_text("utf-8"))
+        runner, train = cfg["runner"], cfg["train"]
         hosted = isinstance(runner, str)
         # GPU configs need a self-hosted runner, so they only run when asked for by name.
         chosen = path.stem == wanted if wanted else hosted
         if chosen and f"{path.stem}-v{version}" not in tags:
-            models.append({"model": path.stem, "runner": json.dumps(runner)})
+            models.append(
+                {
+                    "model": path.stem,
+                    "runner": json.dumps(runner),
+                    "rounds": train.get("rounds", 1),
+                    "resume_run_id": str(train.get("resume_run_id", "")),
+                }
+            )
     if wanted and not (folder / f"{wanted}.yaml").exists():
         raise SystemExit(f"no such config: {wanted}")
     return models

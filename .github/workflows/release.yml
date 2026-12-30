@@ -38,9 +38,45 @@ jobs:
           pip install -q pyyaml
           gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName --jq '.[].tagName' > tags.txt
           python -m pipeline.plan tags.txt "$MODEL" >> "$GITHUB_OUTPUT"
-  model:
+  # The full dataset is published once per version; training then reads it from that release.
+  dataset:
     needs: plan
-    if: needs.plan.outputs.models != '[]' && !inputs.run_id && (inputs.model || !(inputs.resume_run_id || inputs.bench_run_id))
+    if: needs.plan.outputs.models != '[]' && !inputs.run_id && !inputs.bench_run_id
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          tag=gov-dataset-v$(jq -r .version data/gov/FULL.json)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.check.outputs.exists != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.check.outputs.exists != 'true'
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          pip install -q duckdb==2.0.1 pyyaml
+          python -m pipeline.sources --raw build/raw --download --full build/dataset
+          cd build/dataset
+          sha256sum -- * > SHA256SUMS
+          sed '1,/^---$/{/^---$/!d}; 1,/^---$/d' README.md > ../notes.md
+          # Draft first, and no --target: see package.yml.
+          gh release create "$TAG" --draft --latest=false --notes-file ../notes.md \
+            --title "HiTechCloud Vietnamese Government Dataset ${TAG#gov-dataset-}"
+          gh release upload "$TAG" ./*
+          gh release edit "$TAG" --draft=false --latest=false
+  model:
+    needs: [plan, dataset]
+    if: "!cancelled() && needs.plan.result == 'success' && needs.dataset.result != 'failure' && needs.plan.outputs.models != '[]' && !inputs.run_id && (inputs.model || !(inputs.resume_run_id || inputs.bench_run_id))"
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +89,8 @@ jobs:
       model: ${{ matrix.model }}
       runner: ${{ matrix.runner }}
       version: ${{ needs.plan.outputs.version }}
-      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      rounds: ${{ matrix.rounds }}
+      resume_run_id: ${{ inputs.resume_run_id || matrix.resume_run_id }}
       bench_run_id: ${{ inputs.bench_run_id || '' }}
   republish:
     needs: plan

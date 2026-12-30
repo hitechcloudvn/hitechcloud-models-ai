@@ -1,0 +1,118 @@
+{
+ "version": "1.0.0",
+ "sha256": "3e8adb886612a4f87945e89d51925ca5e407598a5e3c5738172668a1fe32597f",
+ "counts": {
+  "GENERAL": 450,
+  "GOV-ADMIN": 130,
+  "GOV-EDU": 130,
+  "GOV-ENV": 130,
+  "GOV-FIN": 130,
+  "GOV-GEO": 260,
+  "GOV-HEALTH": 130,
+  "GOV-LAW": 130,
+  "GOV-PROC": 410,
+  "GOV-STAT": 19
+ },
+ "sources": {
+  "legal": {
+   "name": "th1nhng0/vietnamese-legal-documents",
+   "revision": "8977887f17be2defae4c5171d55562e1cde7d695",
+   "license": "CC-BY-4.0",
+   "origin": "vbpl.vn, Cơ sở dữ liệu quốc gia về văn bản pháp luật",
+   "files": [
+    "data/metadata.parquet",
+    "data/content.parquet"
+   ],
+   "sha256": {
+    "data/metadata.parquet": "d7278e8b911a3a37bde871e24f4061f5beed651bb5f4ee177e2504f0633903fa",
+    "data/content.parquet": "69c5b99c7e22bd14075ebc60e8d216e9eb35c4f1ab28bfc4c0bc38a87de45aab"
+   }
+  },
+  "codified": {
+   "name": "tmquan/phapdien-moj-gov-vn",
+   "revision": "a1b6860c821b7142ffe2385178af4e4bb6f86aff",
+   "license": "CC-BY-4.0",
+   "origin": "Bộ pháp điển Việt Nam, phapdien.moj.gov.vn, Bộ Tư pháp",
+   "files": [
+    "documents-00000-of-00007.parquet",
+    "documents-00001-of-00007.parquet",
+    "documents-00002-of-00007.parquet",
+    "documents-00003-of-00007.parquet",
+    "documents-00004-of-00007.parquet",
+    "documents-00005-of-00007.parquet",
+    "documents-00006-of-00007.parquet"
+   ],
+   "sha256": {
+    "documents-00000-of-00007.parquet": "ff0df90b381217a3a30a29a91c08073671fd0587fc6d406f55792b40b3ccc135",
+    "documents-00001-of-00007.parquet": "1b43927919a21aae88a37e4406b66b0bed8c793d1ada1094e34c616a9a09b2bc",
+    "documents-00002-of-00007.parquet": "223baf5f93b5885561a606e569ad30a3ed8165628e59c8f39c11531236cbdaad",
+    "documents-00003-of-00007.parquet": "dee67c91fe7745f582feae3e2fc43f0ef4788cfe72f2425b2d1b80b9aded0856",
+    "documents-00004-of-00007.parquet": "98fa3093430d09d3a5dc1a97aaa9110d654afdf427dfa52223f64f4f68a0ab91",
+    "documents-00005-of-00007.parquet": "e7a7f766a17642cbc8ca8becb2aa1c85b568d5dc53a71ede4c33a32794e13de1",
+    "documents-00006-of-00007.parquet": "e5659661fe62d51de883eb58639cda2ccba0bc4f2e634ce57d8f9ff31cd74ddd"
+   }
+  },
+  "procedures": {
+   "name": "tmquan/dichvucong-gov-vn",
+   "revision": "72bfb0f34d5cd7dd9974adeea627ca85693c9347",
+   "license": "CC-BY-4.0",
+   "origin": "Cổng Dịch vụ công Quốc gia, dichvucong.gov.vn",
+   "files": [
+    "procedures-00000-of-00001.parquet"
+   ],
+   "sha256": {
+    "procedures-00000-of-00001.parquet": "73485a67dacd6eef53e7b49c13367936d68e742e2f97ef35d72bb51b21418cdf"
+   }
+  },
+  "tax": {
+   "name": "dichvucong.gdt.gov.vn",
+   "url": "https://dichvucong.gdt.gov.vn/tthc/homelogin/",
+   "revision": "2026-12-30",
+   "license": "Cho phép phát hành lại khi ghi rõ nguồn",
+   "origin": "Cổng dịch vụ công của Cục Thuế, Bộ Tài chính",
+   "files": [
+    "tax_portal.jsonl.gz"
+   ],
+   "sha256": {
+    "tax_portal.jsonl.gz": "b219e15631e4bd2ddf27e57b1d33fcc783cce396fe3da3e1e49313a66f271faa"
+   }
+  },
+  "geo": {
+   "name": "chuongkt/vietnam-administrative-units",
+   "revision": "6ba0af6990d5179b212f67c79935c3aa61a86261",
+   "license": "CC-BY-4.0",
+   "origin": "Đơn vị hành chính Việt Nam sau sắp xếp 2025, diachiviet.com",
+   "files": [
+    "data/xa-cu-moi.csv"
+   ],
+   "sha256": {
+    "data/xa-cu-moi.csv": "039640e635bb3151ca4ea927cfce9a6a6baf8cdce9614e00fb096a2154e488ae"
+   }
+  },
+  "general": {
+   "name": "CohereLabs/aya_dataset",
+   "revision": "f9ea04583f02a8f86404ff6c58bf75fe637df8a2",
+   "license": "Apache-2.0",
+   "origin": "Aya Dataset, phần tiếng Việt do người bản ngữ viết",
+   "files": [
+    "data/train-00000-of-00001.parquet"
+   ],
+   "sha256": {
+    "data/train-00000-of-00001.parquet": "51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06"
+   }
+  }
+ },
+ "rejected": {
+  "VLSP datasets": "chỉ cho nghiên cứu, phải ký thoả thuận sử dụng",
+  "UIT datasets (ViQuAD, ViNewsQA, ...)": "chỉ cho nghiên cứu, phải ký thoả thuận sử dụng",
+  "VTSNLP/instruct_general_dataset": "không ghi giấy phép",
+  "VTSNLP/vietnamese_curated_dataset": "không ghi giấy phép; gồm báo chí và web còn bản quyền",
+  "vinai/PhoMT, vinai/PhoST, vinai/RecGPT-datasets": "chỉ cho nghiên cứu hoặc phi thương mại",
+  "tmquan/nso-gov-vn (Cục Thống kê)": "CC BY-NC, không cho dùng thương mại",
+  "tmquan/anle-toaan-gov-vn, tmquan/cbba-toaan-gov-vn (án lệ, bản án)": "có thông tin cá nhân của đương sự",
+  "hieunguyen1053/dichvucong, dichvucong_faqs": "không ghi giấy phép",
+  "chinhphu.vn, mst.gov.vn, danang.gov.vn, moj.gov.vn và cổng tin tức .gov.vn khác": "tin bài có bản quyền, chưa có phép dùng để huấn luyện; văn bản pháp luật trên đó đã có trong các nguồn đang dùng",
+  "www.gdt.gov.vn, phapluat.gov.vn, moit.gov.vn, sbv.gov.vn, vbpl.vn": "trang chặn truy cập tự động",
+  "data.gov.vn, moh.gov.vn, moha.gov.vn, mae.gov.vn, customs.gov.vn, moet.gov.vn, hanoi.gov.vn, hochiminhcity.gov.vn": "không kết nối được khi thu thập"
+ }
+}
