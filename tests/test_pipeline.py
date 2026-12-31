@@ -171,3 +171,22 @@ def test_merged_shards_equal_one_run():
     for bad in (parts[:2], [parts[0], *parts[:2]], [*parts[:2], evaluate.summarise("other", [[2], 3], [])]):
         with pytest.raises(SystemExit):
             evaluate.merge(bad)
+
+
+def test_drop_auto_bos(tmp_path):
+    bos = {"type": "TemplateProcessing", "single": [], "pair": [], "special_tokens": {}}
+    byte_level = {"type": "ByteLevel"}
+    for post, want in [
+        ({"type": "Sequence", "processors": [byte_level, bos]}, {"type": "Sequence", "processors": [byte_level]}),
+        (byte_level, {"type": "Sequence", "processors": [byte_level]}),
+        (bos, None),
+        (None, None),
+    ]:
+        (tmp_path / "tokenizer.json").write_text(json.dumps({"post_processor": post}))
+        (tmp_path / "tokenizer_config.json").write_text('{"bos_token": "<s>"}')
+        export.drop_auto_bos(tmp_path)
+        assert json.loads((tmp_path / "tokenizer.json").read_text())["post_processor"] == want
+        assert json.loads((tmp_path / "tokenizer_config.json").read_text()) == {
+            "bos_token": "<s>",
+            "add_bos_token": False,
+        }

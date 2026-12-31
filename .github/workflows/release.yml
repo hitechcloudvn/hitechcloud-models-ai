@@ -19,6 +19,9 @@ on:
       bench_run_id:
         description: "Benchmark the model from this earlier run again, then publish it"
         default: ""
+      version:
+        description: "Release version for this one model, such as 1.1.1. Empty: the VERSION file"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -34,10 +37,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODEL: ${{ inputs.model }}
+          PATCH: ${{ inputs.version }}
         run: |
+          [ -z "$PATCH" ] || { [ -n "$MODEL" ] && [[ "$PATCH" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
           pip install -q pyyaml
           gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName --jq '.[].tagName' > tags.txt
-          python -m pipeline.plan tags.txt "$MODEL" >> "$GITHUB_OUTPUT"
+          python -m pipeline.plan tags.txt "$MODEL" "$PATCH" >> "$GITHUB_OUTPUT"
   # The full dataset is published once per version; training then reads it from that release.
   dataset:
     needs: plan
