@@ -6,7 +6,7 @@
 | `data/gov` trong repo | Phần chọn lọc của dữ liệu mở, dùng cho mọi lần huấn luyện và để đo | Khoảng 2.000 bản ghi |
 | [Bộ đầy đủ](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/gov-dataset-v1.0.0) | Văn bản pháp luật, thủ tục hành chính, địa giới, hỏi đáp chung | 282.558 mẫu hội thoại, 207.584 bản ghi gốc |
 
-Mỗi vòng huấn luyện dùng toàn bộ hai phần đầu và 1.000 mẫu rút ngẫu nhiên từ bộ đầy đủ. Các mô hình v1.0 chỉ học từ website HiTechCloud; dữ liệu mở được dùng từ v1.1.
+Mỗi vòng huấn luyện dùng toàn bộ hai phần đầu và 1.000 mẫu rút ngẫu nhiên từ bộ đầy đủ. Dữ liệu mở được dùng từ v1.1; các bản v1.0 chỉ học từ website HiTechCloud.
 
 ## Nguồn mở
 

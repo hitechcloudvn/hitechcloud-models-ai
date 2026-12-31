@@ -1,6 +1,8 @@
 """Print the workflow outputs `models` and `version`: which configs still need a release.
 
-Usage: python -m pipeline.plan existing_tags.txt [config-name]
+Usage: python -m pipeline.plan existing_tags.txt [config-name] [version]
+
+The version defaults to the VERSION file; give one to patch a single model.
 """
 
 import json
@@ -34,7 +36,7 @@ def plan(tags, wanted, version, folder=Path("configs")):
 
 
 if __name__ == "__main__":
-    version = Path("VERSION").read_text().strip()
+    version = (sys.argv[3] if len(sys.argv) > 3 else "") or Path("VERSION").read_text().strip()
     tags = set(Path(sys.argv[1]).read_text().split())
     print("models=" + json.dumps(plan(tags, sys.argv[2] if len(sys.argv) > 2 else "", version)))
     print("version=" + version)

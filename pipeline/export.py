@@ -154,6 +154,23 @@ def modelfile(cfg, gguf):
     )
 
 
+def drop_auto_bos(folder):
+    """Stop the tokenizer from adding a BOS token by itself.
+
+    Training and the benchmark feed the chat template's text alone. Some base tokenizers also prepend BOS, llama.cpp
+    copies that rule into the GGUF file, and the packaged model then sees a prompt it was never trained on.
+    """
+    path = folder / "tokenizer.json"
+    tok = json.loads(path.read_text("utf-8"))
+    post = tok.get("post_processor") or {}
+    steps = post["processors"] if post.get("type") == "Sequence" else [post] if post else []
+    kept = [p for p in steps if p["type"] != "TemplateProcessing"]
+    tok["post_processor"] = {"type": "Sequence", "processors": kept} if kept else None
+    path.write_text(json.dumps(tok, ensure_ascii=False), "utf-8")
+    path = folder / "tokenizer_config.json"
+    path.write_text(json.dumps(json.loads(path.read_text("utf-8")) | {"add_bos_token": False}, indent=2), "utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
@@ -186,6 +203,7 @@ def main():
         # GitHub release assets must stay under 2 GiB.
         model.save_pretrained(args.out, max_shard_size="1900MB")
         tok.save_pretrained(args.out)
+        drop_auto_bos(args.out)
         prompt = tok.apply_chat_template([{"role": "user", "content": "x"}], tokenize=False, add_generation_prompt=True)
         cfg["generation_prefix"] = prompt.rsplit("<|im_start|>assistant\n", 1)[-1]
         (args.out / "Modelfile").write_text(modelfile(cfg, f"{cfg['name']}-Q4_K_M.gguf"), "utf-8")

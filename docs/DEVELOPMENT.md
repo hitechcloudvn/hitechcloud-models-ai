@@ -49,6 +49,7 @@ Khi một bước lỗi, chạy tay *Train and release* với `model` và:
 | Chỉ lỗi đóng gói hoặc phát hành | `run_id` |
 | Chỉ lỗi hoặc quá giờ khi đo | `bench_run_id` |
 | Chưa đạt cổng chất lượng vì học chưa đủ | `resume_run_id` |
+| Vá cách đóng gói của một bản đã phát hành | `run_id` và `version`, ví dụ `1.1.1` |
 
 ## Cập nhật dữ liệu
 

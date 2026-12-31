@@ -138,6 +138,12 @@ pres.addSection({ title: "Bằng chứng" });
   const weak = released.filter((m) => m.tuned.abstain_correct < 0.5).map((m) => m.name);
   text(s, weak.length ? `${weak.join(", ")} chưa biết từ chối. Bản này chỉ dành cho nghiên cứu.` : "Bản chính thức chỉ được phát hành khi đạt cổng chất lượng.", { x: 0.6, y: 6.4, w: 12.1, h: 0.4 });
 }
+{
+  const s = slide("Bằng chứng", "Đọc được văn bản và thủ tục nhà nước", "Văn bản, thủ tục và địa danh dùng để đo không có trong dữ liệu huấn luyện. Mô hình trả lời từ văn bản được đưa kèm, không phải từ trí nhớ.");
+  bars(s, "gov_citation", { x: 0.6, y: 1.5, w: 5.9, h: 4.8 }, "Trích đúng số hiệu, Điều hoặc mã thủ tục");
+  bars(s, "gov_geo_f1", { x: 6.8, y: 1.5, w: 5.9, h: 4.8 }, "Tra địa chỉ mới sau sáp nhập (F1)");
+  text(s, "Kết quả áp dụng khi đưa văn bản hoặc bảng đối chiếu vào câu hỏi. Mô hình không nhớ điều luật.", { x: 0.6, y: 6.4, w: 12.1, h: 0.4 });
+}
 pres.addSection({ title: "Sản phẩm" });
 {
   const s = slide("Sản phẩm", "Chọn mô hình theo máy và mục đích", "Dòng Open phát triển từ mô hình uncensored, không từ chối yêu cầu có hại; cần lớp kiểm duyệt riêng.");
@@ -172,7 +178,7 @@ pres.addSection({ title: "Sản phẩm" });
 pres.addSection({ title: "Cách làm" });
 {
   const full = dataset["sft-train.jsonl.gz"], corpus = dataset["corpus.jsonl.gz"].counts;
-  const s = slide("Cách làm", `${vn(full.rows)} mẫu từ nguồn mở có giấy phép`, "Nguồn: văn bản pháp luật còn hiệu lực, Bộ pháp điển, Cổng Dịch vụ công Quốc gia, cổng dịch vụ công của Cục Thuế, địa giới hành chính 2025, Aya. Mô hình v1.0 chưa học dữ liệu này; mỗi vòng huấn luyện v1.1 rút 1.000 mẫu từ bộ đầy đủ.");
+  const s = slide("Cách làm", `${vn(full.rows)} mẫu từ nguồn mở có giấy phép`, "Nguồn: văn bản pháp luật còn hiệu lực, Bộ pháp điển, Cổng Dịch vụ công Quốc gia, cổng dịch vụ công của Cục Thuế, địa giới hành chính 2025, Aya. Mỗi vòng huấn luyện rút 1.000 mẫu từ bộ đầy đủ.");
   const names = { "GOV-OTHER": "Lĩnh vực khác", "GOV-PROC": "Thủ tục hành chính", "GOV-FIN": "Tài chính", "GOV-LAW": "Tư pháp, luật", "GOV-ADMIN": "Tổ chức, nội vụ", "GOV-GEO": "Địa giới mới", "GOV-ENV": "Môi trường", "GOV-EDU": "Giáo dục", "GOV-HEALTH": "Y tế", "GOV-STAT": "Thống kê", GENERAL: "Hỏi đáp chung" };
   const rows = Object.entries(corpus).sort((a, b) => b[1] - a[1]);
   s.addChart(pres.ChartType.bar, [{ name: "Bản ghi gốc", labels: rows.map(([k]) => names[k]), values: rows.map(([, v]) => v) }], {
@@ -212,6 +218,7 @@ pres.addSection({ title: "Kết luận" });
     text(s, h, { x: x + 0.3, y: y + 0.28, w: 5.3, h: 0.45, fontSize: 20, bold: true });
     text(s, d, { x: x + 0.3, y: y + 0.9, w: 5.3, h: 0.95 });
   });
+  text(s, "Giấy phép: MITNC-1.0 (No Claude) và MITNC-1.1 (No Capture) cho phần của HiTechCloud; mô hình gốc giữ giấy phép riêng.", { x: 0.6, y: 6.45, w: 12.1, h: 0.35, fontSize: 14, color: C.text2 });
 }
 {
   const s = pres.addSlide({ masterName: "COVER", sectionTitle: "Kết luận" });
@@ -220,7 +227,7 @@ pres.addSection({ title: "Kết luận" });
     { text: "hitechcloud-models-ai", options: { hyperlink: { url: "https://github.com/hitechcloudvn/hitechcloud-models-ai" } } }], { placeholder: "body" });
   card(s, 7.7, 1.6, 4.9, 4.3, C.accent1);
   text(s, "Bước tiếp theo", { x: 8.05, y: 1.9, w: 4.2, h: 0.45, fontSize: 22, bold: true, color: C.background1 });
-  text(s, [{ text: "Hoàn thiện khả năng đọc văn bản nhà nước và thủ tục hành chính", options: { bullet: true, breakLine: true } },
+  text(s, [{ text: "Giảm đường dẫn không tồn tại khi hỏi không kèm tài liệu", options: { bullet: true, breakLine: true } },
     { text: "Đưa mô hình lên Hugging Face", options: { bullet: true, breakLine: true } },
     { text: "Huấn luyện dòng Large 14B, 27B, 32B khi có máy chủ GPU", options: { bullet: true } }], { x: 8.05, y: 2.6, w: 4.2, h: 3.0, fontSize: 18, color: C.background1, paraSpaceAfter: 10 });
   s.addNotes("Mời người nghe tải bản 1.7B và hỏi thử bằng tài liệu của chính họ.");
