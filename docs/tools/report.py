@@ -207,7 +207,10 @@ def models_markdown(models):
 
 
 def main():
-    versions = sys.argv[1:] or list(dict.fromkeys([(ROOT / "VERSION").read_text().strip(), "1.0.0"]))
+    major, minor, patch = (ROOT / "VERSION").read_text().strip().split(".")
+    # Newest first: a single model can have a patch release above VERSION.
+    patches = [f"{major}.{minor}.{int(patch) + i}" for i in (3, 2, 1, 0)]
+    versions = sys.argv[1:] or [*patches, "1.0.0"]
     results = collect(versions)
     manifest = json.loads(fetch(f"{RELEASES}/download/gov-dataset-v1.0.0/MANIFEST.json"))
     results["dataset"] = {k: {"rows": v["rows"], "counts": v["counts"]} for k, v in manifest["files"].items()}

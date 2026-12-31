@@ -18,6 +18,8 @@ Dòng Open phát triển từ mô hình *uncensored*: không từ chối yêu c�
 - "Kiến thức chung" chỉ có 24 câu, dùng để phát hiện suy giảm.
 - Mô hình 3B và 4B được đo trên 24 câu mỗi tiêu chí, 6B và 8B trên 12 câu, nên sai số lớn hơn.
 - Các điểm này không so được với MMLU hay VMLU.
+- Điểm được đo trên bản đầy đủ. Bản nén GGUF Q4 giữ được khả năng đọc tài liệu và từ chối, nhưng có thể kém hơn khi tra địa chỉ mới hoặc nhớ đường dẫn.
+- Với Llama-HiTechCloud-Open-3B, dùng tệp GGUF từ v1.1.1. Tệp v1.1.0 tự chèn token mở đầu nên trả lời kém hơn điểm công bố.
 
 Bản chính thức chỉ được phát hành khi không kém mô hình gốc ở các tiêu chí chính, không bịa giá quá 5% số câu hỏi về giá và không từ chối quá 25% số câu trả lời được. Bản thử nghiệm luôn được phát hành kèm điểm thật.
 
@@ -175,7 +177,7 @@ Phát triển từ `2Beyes/Aurum-2B-v1-Uncensored` · mô hình gốc theo apach
 
 Phát triển từ `dphn/Dolphin3.0-Llama3.2-3B` · mô hình gốc theo llama3.2 · bản chính thức · GGUF Q4 2.0 GB
 
-[Tải v1.1.0](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/llama-hitechcloud-open-3b-v1.1.0)
+[Tải v1.1.1](https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/llama-hitechcloud-open-3b-v1.1.1)
 
 | Tiêu chí | Số câu | Mô hình gốc | Sau tinh chỉnh |
 |---|---:|---:|---:|
