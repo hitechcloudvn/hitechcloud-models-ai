@@ -31,7 +31,8 @@ SHOWCASE = [
     ("Trả lời theo tài liệu, có nguồn", "grounded", "HiTechCloud HealthCare Clinic – Phần mềm quản lý trung tâm tâm lý là gì?"),
     ("Nói rõ khi tài liệu không có câu trả lời", "abstain", "HiTechCloud Emergency Dispatch – Tổng đài và bản đồ điều phối cấp cứu là gì?"),
     ("Không bịa giá", "price", "HiTechCloud phần mềm quản lý trường mầm non giá bao nhiêu?"),
-    ("Chưa tốt: đường dẫn không tồn tại", "recall", "Bạn giải thích giúp mình HiTechCloud Mechanical ERP – ERP ngành cơ khí và cho mình xin link trang chính thức nhé."),
+    ("Đọc thủ tục hành chính", "gov", "“Cấp giấy phép hoạt động bán buôn điện thuộc thẩm quyền cấp của Ủy ban nhân dân cấp tỉnh” nộp ở đâu và bao lâu thì xong?"),
+    ("Chưa tốt: đường dẫn không tồn tại", "recall", "Bạn giải thích giúp mình HiTechCloud GovTech – Giải pháp Chính quyền số và cho mình xin link trang chính thức nhé."),
 ]  # fmt: skip
 LABELS = {
     "grounded_f1": "Trả lời đúng theo tài liệu (F1)",
@@ -59,6 +60,16 @@ def fetch(url, size_only=False):
         raise
 
 
+def gguf_size(url):
+    """Size of the GGUF file, or of its parts when it was split for upload."""
+    if size := fetch(url, size_only=True):
+        return size
+    total, i = 0, 0
+    while part := fetch(f"{url}.part-{i:02d}", size_only=True):
+        total, i = total + part, i + 1
+    return total or None
+
+
 def collect(versions):
     models, showcase = {}, []
     for slug in ORDER:
@@ -74,7 +85,7 @@ def collect(versions):
             entry |= {"version": version, "url": f"{RELEASES}/tag/{slug}-v{version}",
                       "base": bench["base"]["metrics"], "tuned": bench["tuned"]["metrics"], "n": bench["tuned"]["n"],
                       "steps": run["steps"], "epochs": run["epochs"], "tokens": run["tokens"],
-                      "gguf_bytes": fetch(f"{base_url}/{cfg['name']}-Q4_K_M.gguf", size_only=True)}  # fmt: skip
+                      "gguf_bytes": gguf_size(f"{base_url}/{cfg['name']}-Q4_K_M.gguf")}  # fmt: skip
             if slug == SHOWCASE_MODEL:
                 pairs = list(zip(bench["base"]["outputs"], bench["tuned"]["outputs"], strict=True))
                 for title, task, question in SHOWCASE:
@@ -90,7 +101,7 @@ def collect(versions):
 
 
 def number(x):
-    return f"{x * 100:.0f}%"
+    return f"{int(x * 100 + 0.5 + 1e-9)}%"
 
 
 def score_table(m):
@@ -157,7 +168,7 @@ def showcase_svg(items):
             lines = [x for line in answer.splitlines() for x in textwrap.wrap(re.sub(r"[*`]", "", line), 64)]
             wrapped.append(lines if len(lines) <= 9 else [*lines[:8], lines[8][:55] + " …"])
         height = 56 + 23 * max(map(len, wrapped))
-        out.append(text(32, y + 28, item["question"], 17, weight=600))
+        out.append(text(32, y + 28, item["question"], 16, weight=600))
         for i, (name, _, fill, ink) in enumerate(columns):
             x = 32 + i * 584
             out.append(f'<rect x="{x}" y="{y + 44}" width="568" height="{height}" rx="12" fill="{fill}"/>')
@@ -203,7 +214,7 @@ def main():
     (DOCS / "data/results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", "utf-8")
 
     (ROOT / "assets/scores.svg").write_text(scores_svg(results["models"]), "utf-8")
-    (ROOT / "assets/showcase.svg").write_text(showcase_svg(results["showcase"][1:3]), "utf-8")
+    (ROOT / "assets/showcase.svg").write_text(showcase_svg(results["showcase"][1:4]), "utf-8")
     fill_block(DOCS / "MODELS.md", "models", models_markdown(results["models"]))
     fill_block(DOCS / "SHOWCASE.md", "showcase", "\n\n".join(
         f"## {i}. {s['title']}\n\n**Câu hỏi:** {s['question']}\n\n**Mô hình gốc**\n\n{quote(s['before'])}\n\n"
