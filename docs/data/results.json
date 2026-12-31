@@ -412,8 +412,8 @@
    "license": "llama3.2",
    "experimental": false,
    "uncensored": true,
-   "version": "1.1.0",
-   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/llama-hitechcloud-open-3b-v1.1.0",
+   "version": "1.1.1",
+   "url": "https://github.com/hitechcloudvn/hitechcloud-models-ai/releases/tag/llama-hitechcloud-open-3b-v1.1.1",
    "base": {
     "abstain_correct": 0.0,
     "general_accuracy": 0.9583,
@@ -462,7 +462,7 @@
    "steps": 950,
    "epochs": 1.64,
    "tokens": 2353566,
-   "gguf_bytes": 2019386240
+   "gguf_bytes": 2019386208
   }
  },
  "showcase": [
